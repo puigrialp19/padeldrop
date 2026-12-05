@@ -42,7 +42,23 @@ const ROWS = 13;
 // Clubs con recogida gratis (los mismos que en public/js/config.js y server/services/clubs.js)
 const PICKUP = /interp[aà]del (guissona|t[aà]rrega|golm[eé]s)/i;
 
-const slugify = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34);
+// Clubs que se ofrecen en el campo «Club o lugar»: los de recogida más los que se hayan escrito en este dispositivo
+const BASE_CLUBS = ['Interpàdel Guissona', 'Interpàdel Tàrrega', 'Interpàdel Golmés'];
+const CLUBS_KEY = 'rb-qr-clubs';
+function savedClubs() {
+  let mine = [];
+  try { mine = JSON.parse(localStorage.getItem(CLUBS_KEY)) || []; } catch { /* sin almacenamiento */ }
+  return [...new Set([...BASE_CLUBS, ...mine])];
+}
+function rememberClub(name) {
+  if (!name || name.length < 3 || savedClubs().some((c) => c.toLowerCase() === name.toLowerCase())) return;
+  try {
+    const mine = JSON.parse(localStorage.getItem(CLUBS_KEY) || '[]');
+    localStorage.setItem(CLUBS_KEY, JSON.stringify([name, ...mine].slice(0, 20)));
+  } catch { /* sin almacenamiento */ }
+}
+
+const slugify =(s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 34);
 
 // Al imprimir, el cartel mide exactamente un A4 (210 × 297 mm). En A3, print-a3.css lo amplía (zoom) a toda la hoja.
 // No se usa vh: en la impresión real de Chrome depende del alto de la ventana y en A3 dejaba media hoja vacía.
@@ -140,7 +156,11 @@ export async function renderQr(view, { isStale }) {
     ${pageHeader('Material para clubs', 'Carteles y tarjetas con un QR que lleva a tu web y aplica solo el descuento del club.')}
     <div class="grid gap-4 xl:grid-cols-[minmax(0,380px)_1fr] print:hidden">
       <form class="card space-y-4 p-5" id="qrform" autocomplete="off">
-        <div><label class="label" for="q-name">Club o lugar</label><input class="input" id="q-name" value="${esc(s.name)}" maxlength="40" placeholder="Interpàdel Guissona"></div>
+        <div><label class="label" for="q-name">Club o lugar</label>
+          <div class="flex gap-2"><input class="input" id="q-name" value="${esc(s.name)}" maxlength="40" list="q-clubs" placeholder="Escribe o elige un club">
+            <button type="button" class="btn-ghost shrink-0 px-3 text-xs" id="q-blank" title="El club se escribe a mano en el papel">En blanco</button></div>
+          <datalist id="q-clubs">${savedClubs().map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+          <p class="mt-1 text-xs text-muted">Sale en el cartel, las tarjetas y la lista de inscripción. Escribe cualquier club; los que uses se guardan para la próxima vez. «En blanco» deja una línea para escribirlo a mano.</p></div>
         <div><label class="label" for="q-code">Código de descuento (opcional)</label><input class="input uppercase" id="q-code" maxlength="40" placeholder="INTERPADEL-GUISSONA-TARREGA-GOLMES-3">
           <p class="mt-1 text-xs text-muted">Tiene que existir en Stripe (cobros reales). Al escanear, se aplica solo en la página de pago.</p></div>
         <div><label class="label" for="q-offer">Texto de la oferta (opcional)</label><input class="input" id="q-offer" maxlength="60" placeholder="10 % el primer mes"></div>
@@ -164,6 +184,7 @@ export async function renderQr(view, { isStale }) {
         <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Vista previa">
           <button type="button" data-prev="poster" aria-pressed="true" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Cartel</button>
           <button type="button" data-prev="sheet" aria-pressed="false" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Lista de inscripción</button>
+          <button type="button" data-prev="cards" aria-pressed="false" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Tarjetas</button>
         </div>
         <div id="q-preview"></div>
         <p class="mt-3 text-xs text-muted" id="q-sheet-note" hidden>Lista para dejar en la recepción del club: los jugadores apuntan sus datos, el pack y cada cuánto lo quieren. Se imprime en A4 vertical, con el QR del club para quien prefiera hacerlo desde el móvil.</p>
@@ -207,13 +228,17 @@ export async function renderQr(view, { isStale }) {
     $('#q-link').textContent = link();
     $('#q-download').href = qrSrc();
     $('#q-download').setAttribute('download', `qr-${slugify(s.name) || 'club'}.svg`);
-    $('#q-preview').innerHTML = prev === 'sheet'
-      ? `<div class="overflow-hidden"><div class="mx-auto w-fit shadow-sm [zoom:0.42] sm:[zoom:0.6] 2xl:[zoom:0.75]">${sheet(s, packs, qrSrc(), link())}</div></div>`
+    const small = (html) => `<div class="overflow-hidden"><div class="mx-auto w-fit shadow-sm [zoom:0.42] sm:[zoom:0.6] 2xl:[zoom:0.75]">${html}</div></div>`;
+    $('#q-preview').innerHTML = prev === 'sheet' ? small(sheet(s, packs, qrSrc(), link()))
+      : prev === 'cards' ? small(cards())
       : poster(s, packs, qrSrc(), link(), ship);
     loadStats();
   }, 200);
 
   $('#q-name').addEventListener('input', (e) => { s.name = e.target.value.trim(); paint(); });
+  $('#q-name').addEventListener('change', (e) => rememberClub(e.target.value.trim()));
+  $('#q-name').addEventListener('focus', (e) => e.target.select());
+  $('#q-blank').addEventListener('click', () => { $('#q-name').value = ''; s.name = ''; paint(); });
   $('#q-code').addEventListener('input', (e) => { s.code = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); e.target.value = s.code; paint(); });
   $('#q-offer').addEventListener('input', (e) => { s.offer = e.target.value.trim(); paint(); });
   view.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => {
@@ -244,9 +269,9 @@ export async function renderQr(view, { isStale }) {
       document.head.appendChild(css);
     }
     const imgs = [...root.querySelectorAll('img')];
-    const waits = imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; })));
+    const waits = imgs.filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = r; i.onerror = r; }));
     if (css) waits.push(new Promise((r) => { css.onload = r; css.onerror = r; }));
-    Promise.all(waits).then(() => {
+    const go = () => {
       // No se quita al terminar: el diálogo del sistema o las preferencias de la impresora (y el iPhone) vuelven a
       // pedir el contenido después de cerrar el de Chrome y saldría en blanco. Se sustituye en la siguiente impresión
       // y en pantalla está oculto.
@@ -256,8 +281,13 @@ export async function renderQr(view, { isStale }) {
       document.title = 'RALLYBOX';
       window.addEventListener('afterprint', () => { history.replaceState(history.state, '', url); document.title = title; }, { once: true });
       window.print();
-    });
+    };
+    // Si ya está todo cargado se imprime en el mismo clic: el móvil (sobre todo el iPhone) ignora window.print()
+    // si llega tarde, después de esperar a las imágenes, y parecía que el botón no hacía nada.
+    if (!waits.length) go();
+    else Promise.all(waits).then(go);
   }
+  const cards = () => `<div class="grid h-[297mm] w-[210mm] grid-cols-2 grid-rows-4 gap-[4mm] bg-white p-[8mm]">${Array.from({ length: 8 }, () => card(s, qrSrc())).join('')}</div>`;
   $('#p-poster').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship)));
   $('#p-poster-a3').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship), true));
   view.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => {
@@ -265,7 +295,7 @@ export async function renderQr(view, { isStale }) {
   }));
   paintTabs();
   $('#p-sheet').addEventListener('click', () => printWith(sheet(s, packs, qrSrc(), link())));
-  $('#p-cards').addEventListener('click', () => printWith(`<div class="grid h-[297mm] w-[210mm] grid-cols-2 grid-rows-4 gap-[4mm] bg-white p-[8mm]">${Array.from({ length: 8 }, () => card(s, qrSrc())).join('')}</div>`));
+  $('#p-cards').addEventListener('click', () => printWith(cards()));
 
   paint();
 }
