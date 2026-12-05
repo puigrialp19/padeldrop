@@ -1,0 +1,127 @@
+/* RALLYBOX · comportamiento común de la portada y de /clubes:
+   menú, cabecera, revelado al hacer scroll, acordeón, WhatsApp, recomendador, compartir y medición.
+   Sin librerías: IntersectionObserver y CSS. Con «reducir movimiento» no se anima nada. */
+(function () {
+  var html = document.documentElement;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 60);
+
+  /* ---------- Medición ----------
+     1) window.dataLayer: listo para Google Tag Manager / GA4 si se instala en el futuro (hoy no hay ninguno).
+     2) /api/event: recuento ANÓNIMO por día y origen en nuestra base de datos (sin cookies ni identificadores). */
+  window.dataLayer = window.dataLayer || [];
+  function track(name, data) {
+    data = data || {};
+    var r = data.ref || ref;
+    try { window.dataLayer.push(Object.assign({ event: name, rb_ref: r || undefined }, data)); } catch (e) {}
+    if (navigator.webdriver || !window.fetch) return;
+    fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, ref: r }), keepalive: true, credentials: 'same-origin' }).catch(function () {});
+  }
+
+  /* ---------- Menú (móvil) y cabecera ---------- */
+  var hdr = $('#hdr'), bg = $('#bg'), lk = $('#lk');
+  function closeMenu() { if (!hdr) return; hdr.classList.remove('open'); if (bg) { bg.setAttribute('aria-expanded', 'false'); bg.setAttribute('aria-label', 'Abrir menú'); } document.body.style.overflow = ''; }
+  if (bg) bg.addEventListener('click', function () {
+    var o = hdr.classList.toggle('open');
+    bg.setAttribute('aria-expanded', o); bg.setAttribute('aria-label', o ? 'Cerrar menú' : 'Abrir menú');
+    document.body.style.overflow = o ? 'hidden' : '';
+  });
+  if (lk) lk.addEventListener('click', function (e) { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hdr && hdr.classList.contains('open')) { closeMenu(); bg.focus(); } });
+  matchMedia('(min-width:1061px)').addEventListener('change', function (m) { if (m.matches) closeMenu(); });
+  var solid = false;
+  function onScroll() { var s = scrollY > 24; if (s !== solid) { solid = s; hdr && hdr.classList.toggle('solid', s); } }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  window.RB = { track: track, closeMenu: closeMenu, ref: ref };
+
+  /* ---------- Entrada del hero y revelado al hacer scroll ---------- */
+  var hg = $('#hg');
+  if (hg) requestAnimationFrame(function () { requestAnimationFrame(function () { hg.classList.add('ready'); }); });
+  var targets = $$('.rv, .steps, .phases');
+  if (reduce || !('IntersectionObserver' in window)) targets.forEach(function (t) { t.classList.add('in'); });
+  else {
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+
+  /* ---------- Packs vistos (una vez por visita) ---------- */
+  var packs = $('#planes');
+  if (packs && 'IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { track('view_packs'); seen.disconnect(); } }, { threshold: 0.35 });
+    seen.observe(packs);
+  }
+  if (location.pathname === '/clubes' || location.pathname === '/clubes.html') track('clubs_page_view');
+
+  /* ---------- Acordeón: <details> con apertura animada (accesible por teclado de serie) ---------- */
+  $$('.acc details').forEach(function (d) {
+    var s = $('summary', d), a = $('.ans', d), anim = null;
+    s.addEventListener('click', function (e) {
+      if (reduce || !a.animate) return;
+      e.preventDefault();
+      if (anim) anim.cancel();
+      if (d.open) {
+        anim = a.animate([{ height: a.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.22,.61,.36,1)' });
+        anim.onfinish = function () { d.open = false; anim = null; };
+      } else {
+        d.open = true;
+        anim = a.animate([{ height: '0px', opacity: 0 }, { height: a.offsetHeight + 'px', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
+        anim.onfinish = function () { anim = null; };
+      }
+    });
+  });
+
+  /* ---------- WhatsApp: número de js/config.js y mensaje según el público (cliente o club) ---------- */
+  var cfg = window.CONFIG || {}, num = cfg.whatsapp, texts = cfg.waText || {};
+  $$('[data-wa]').forEach(function (a) {
+    if (!num) { a.hidden = true; return; }
+    var t = texts[a.dataset.wa] || '';
+    a.href = 'https://wa.me/' + num + (t ? '?text=' + encodeURIComponent(t) : '');
+    a.addEventListener('click', function () { track('whatsapp_click', { audience: a.dataset.wa }); });
+  });
+  var wa = $('#wa');
+  if (wa && num) {
+    var showWa = function () { wa.classList.toggle('show', scrollY > innerHeight * 0.6); };
+    addEventListener('scroll', showWa, { passive: true }); showWa();
+    // El asistente de la web (chat.js) ocupa la misma esquina: cuando su panel está abierto, se oculta WhatsApp.
+    new MutationObserver(function () { var p = $('.pdc-panel'); html.classList.toggle('chat-open', !!(p && p.classList.contains('open'))); })
+      .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ---------- Recomendador: orientativo, según las veces que juegas a la semana ---------- */
+  var rq = $('#rq'), res = $('#rres');
+  var REC = { 1: 'start', 2: 'player', 3: 'player', 4: 'pro' };
+  var WHY = {
+    start: 'Para un partido a la semana, START te mantiene con pelotas nuevas y grip fresco sin acumular material.',
+    player: 'Si juegas 2 o 3 veces por semana, PLAYER es el equilibrio entre cantidad y precio. Es nuestra opción recomendada.',
+    pro: 'Si juegas 4 veces o más, PRO te da más botes de pelotas para no quedarte corto entre caja y caja.',
+  };
+  if (rq && res) rq.addEventListener('change', function (e) {
+    var shop = window.RBShop; if (!shop) return;
+    var n = +e.target.value, id = REC[n], p = shop.plans.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    res.classList.remove('on'); void res.offsetWidth; res.classList.add('on');
+    res.innerHTML = '<div class="in"><p class="lab">Te recomendamos</p><h3>' + (p.short || p.name) + '</h3><p>' + WHY[id] + '</p>' +
+      '<div class="rk" role="img" aria-label="' + shop.botes(p.cans) + ' de pelotas y ' + p.grips + ' overgrips">' + shop.kit(p) + '</div>' +
+      '<p class="rp"><strong>' + shop.eur(p.price) + '</strong><span>por caja · IVA incluido</span></p>' +
+      '<button class="btn" type="button" data-rec="' + id + '">Quiero ' + (p.short || p.name).toUpperCase() + '<span class="bi"><svg><use href="#i-arrow"/></svg></span></button>' +
+      '<p class="fine">Recomendación orientativa: cada jugador gasta las pelotas a un ritmo distinto. Puedes cambiar de pack o de frecuencia cuando quieras.</p></div>';
+    track('recommender_result', { pack: id, times: n });
+  });
+  if (res) res.addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (b && window.RBShop) window.RBShop.select(b.dataset.rec); });
+
+  /* ---------- Compartir RALLYBOX (sin recompensas hasta que se definan) ---------- */
+  var shr = $('#shr'), shm = $('#shm');
+  if (shr) shr.addEventListener('click', function () {
+    var data = { title: 'RALLYBOX', text: 'Pelotas y grips de pádel por suscripción, cada 1, 2 o 3 meses. Mira:', url: location.origin + '/?ref=compartir' };
+    track('share_click');
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    var done = function () { shm.textContent = 'Enlace copiado. ¡Pásaselo a tu pareja de pádel!'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(done, function () { location.href = 'https://wa.me/?text=' + encodeURIComponent(data.text + ' ' + data.url); });
+    else location.href = 'https://wa.me/?text=' + encodeURIComponent(data.text + ' ' + data.url);
+  });
+})();

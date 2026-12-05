@@ -5,6 +5,7 @@ import { config } from '../config.js';
 import { monthOf } from './metrics.js';
 import { notifyAdmins } from './push.js';
 import { PICKUP_CLUBS } from './clubs.js';
+import { countEvent, cleanRef } from './leads.js';
 import { sendToPacklink, sendSubscriptionToPacklink } from './packlink.js';
 
 /** Columnas añadidas después del esquema inicial (recogida en club y reembolsos): se crean solas al arrancar. */
@@ -24,6 +25,8 @@ export async function initOrderExtras() {
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS packlink_ref text NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS packlink_error text NOT NULL DEFAULT ''`;
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS packlink_sent_at timestamptz`;
+  // Origen de la suscripción (client_reference_id del enlace de pago: "club-guissona", "qr-..."): solo para medir.
+  await sql`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS ref_source text NOT NULL DEFAULT ''`;
 }
 
 // metadata.entrega de los enlaces de pago (stripe-setup.js) -> valor guardado en orders.delivery
@@ -239,6 +242,11 @@ async function syncCheckout(stripe, session) {
     await sql`UPDATE orders SET pickup_office = ${office}, updated_at = now()
       WHERE subscription_id = (SELECT id FROM subscriptions WHERE stripe_subscription_id = ${subId}) AND status = 'pending'`;
   }
+  // Origen de la suscripción: la web pasa ?client_reference_id=club-guissona (QR o código de club) al enlace de pago.
+  // Solo sirve para medir qué club o campaña trae clientes; no cambia precios ni descuentos.
+  const ref = cleanRef(session.client_reference_id);
+  if (ref) await sql`UPDATE subscriptions SET ref_source = ${ref}, updated_at = now() WHERE stripe_subscription_id = ${subId}`;
+  countEvent('purchase', ref).catch(() => {});
   // Con la dirección (y la oficina) ya completas, el primer pedido pasa a Packlink si aún no estaba
   const [local] = await sql`SELECT id FROM subscriptions WHERE stripe_subscription_id = ${subId}`;
   await sendSubscriptionToPacklink(local?.id);

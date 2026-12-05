@@ -6,6 +6,7 @@ import { renderOrders } from './views/orders.js';
 import { renderLive } from './views/live.js';
 import { renderQr } from './views/qr.js';
 import { renderChat } from './views/chat.js';
+import { renderLeads } from './views/leads.js';
 import { toast } from './ui.js';
 import { initPush } from './push.js';
 
@@ -23,6 +24,7 @@ const routes = [
   { re: /^\/directo$/, nav: 'directo', render: renderLive },
   { re: /^\/clubs$/, nav: 'clubs', render: renderQr },
   { re: /^\/asistente$/, nav: 'asistente', render: renderChat },
+  { re: /^\/leads$/, nav: 'leads', render: renderLeads },
 ];
 
 export function parseHash() {

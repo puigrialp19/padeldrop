@@ -54,7 +54,7 @@ function layout({ path: url, title, description, h1, lead, body, crumbs, ld, typ
 <body class="cpage">
 <header><div class="wrap nav">
 <a href="/" class="lg" aria-label="RALLYBOX, inicio" style="height:46px;width:120px"></a>
-<nav class="cnav" aria-label="Principal"><a href="/suscripcion-bolas-padel">Cómo funciona</a><a href="/blog/">Blog</a><a class="btn b1 sm" href="/#planes">Ver packs</a></nav>
+<nav class="cnav" aria-label="Principal"><a href="/suscripcion-bolas-padel">Cómo funciona</a><a href="/blog/">Blog</a><a href="/clubes">Clubes</a><a class="btn b1 sm" href="/#planes">Ver packs</a></nav>
 </div></header>
 <main class="wrap cmain">
 <nav class="crumbs" aria-label="Migas de pan"><ol>${crumbs.map(([n, u], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(n)}</li>` : `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ol></nav>
@@ -73,7 +73,7 @@ ${aside}
 </main>
 <footer><div class="wrap cfoot">
 <div><a href="/" class="lg" aria-label="RALLYBOX" style="height:58px;width:150px"></a><p>Tu pádel. Siempre a punto.</p></div>
-<nav aria-label="Enlaces"><a href="/#planes">Packs</a><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a><a href="/blog/">Blog</a><a href="/#faq">Preguntas frecuentes</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav>
+<nav aria-label="Enlaces"><a href="/#planes">Packs</a><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a><a href="/blog/">Blog</a><a href="/clubes">RALLYBOX para clubes</a><a href="/#faq">Preguntas frecuentes</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav>
 <nav aria-label="Legal"><a href="/#/aviso-legal">Aviso legal</a><a href="/#/privacidad">Política de privacidad</a><a href="/#/cookies">Política de cookies</a><a href="/#/condiciones">Condiciones de contratación</a><a href="/#/envios">Envíos</a><a href="/#/devoluciones">Devoluciones y desistimiento</a><a href="/#/garantia">Garantía</a><a href="/#/avis-legal" lang="ca">Textos legals en català</a></nav>
 </div></footer>
 <script src="/js/chat.js" defer></script>
@@ -117,7 +117,7 @@ write('blog/index.html', layout({
 }));
 
 // 4 · sitemap.xml
-const urls = [['/', today, '1.0'], [sub.path, today, '0.9'], ['/blog/', today, '0.6'], ...sorted.map((p) => [`/blog/${p.slug}`, p.updated || p.date, '0.6'])];
+const urls = [['/', today, '1.0'], [sub.path, today, '0.9'], ['/clubes', today, '0.8'], ['/blog/', today, '0.6'], ...sorted.map((p) => [`/blog/${p.slug}`, p.updated || p.date, '0.6'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, d, pr]) => `  <url><loc>${SITE}${u}</loc><lastmod>${d}</lastmod><priority>${pr}</priority></url>`).join('\n')}
@@ -149,6 +149,7 @@ ${CLUBS.map(([n, a]) => `- ${n}: ${a}`).join('\n')}
 ## Páginas
 - [Inicio y packs](${SITE}/): planes, precios y contratación
 - [Suscripción de bolas de pádel](${SITE}${sub.path}): cómo funciona, precios, envíos y preguntas frecuentes
+- [RALLYBOX para clubes](${SITE}/clubes): colaboración con clubes de pádel (punto de entrega en el club, sin coste ni compra de mercancía; condiciones acordadas con cada club)
 - [Blog](${SITE}/blog/): guías sobre bolas y grips de pádel
 ${sorted.map((p) => `- [${p.h1}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
 `);

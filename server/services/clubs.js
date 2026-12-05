@@ -5,3 +5,16 @@ export const PICKUP_CLUBS = {
   tarrega: 'Interpàdel Tàrrega',
   golmes: 'Interpàdel Golmés',
 };
+
+// Clubs colaboradores: cada uno tiene una URL propia (rallybox.es/clubes/<slug>, la que lleva su QR) y un código
+// identificativo (RALLYBOX-<SLUG>). Sirven SOLO para saber de qué club viene cada visita y cada suscripción:
+// no aplican descuentos ni cambian precios. Para añadir un club nuevo, añade una línea aquí y en public/js/config.js (CLUBS).
+// pickup: clave de PICKUP_CLUBS si sus jugadores pueden recoger la caja en el club.
+export const PARTNER_CLUBS = {
+  guissona: { name: 'Interpàdel Guissona', code: 'RALLYBOX-GUISSONA', pickup: 'guissona' },
+  tarrega: { name: 'Interpàdel Tàrrega', code: 'RALLYBOX-TARREGA', pickup: 'tarrega' },
+  golmes: { name: 'Interpàdel Golmés', code: 'RALLYBOX-GOLMES', pickup: 'golmes' },
+};
+
+/** Referencia de origen que viaja hasta Stripe (client_reference_id) y vuelve en el webhook: "club-guissona". */
+export const clubRef = (slug) => (PARTNER_CLUBS[slug] ? `club-${slug}` : '');

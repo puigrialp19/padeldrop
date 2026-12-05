@@ -40,6 +40,8 @@ export const api = {
   pushTest: () => request('POST', '/api/admin/push/test'),
   live: () => request('GET', '/api/admin/live'),
   chat: (days) => request('GET', `/api/admin/chat${qs({ days })}`),
+  leads: (days) => request('GET', `/api/admin/leads${qs({ days })}`),
+  setLead: (id, status) => request('PATCH', `/api/admin/leads/${encodeURIComponent(id)}`, { status }),
   liveSummary: () => request('GET', '/api/admin/live?summary=1'),
   sourceStats: (source) => request('GET', `/api/admin/live/source/${encodeURIComponent(source)}`),
   qrUrl: (text) => `/api/admin/live/qr.svg${qs({ text })}`,

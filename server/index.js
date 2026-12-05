@@ -16,6 +16,8 @@ import { visitRouter, liveRouter } from './routes/live.js';
 import { initLive } from './services/live.js';
 import { chatRouter, chatAdminRouter } from './routes/chat.js';
 import { initChat } from './services/assistant.js';
+import { clubLeadRouter, eventRouter, clubLanding, leadsAdminRouter } from './routes/clubs.js';
+import { initLeads } from './services/leads.js';
 
 // Comprobar la base de datos antes de aceptar visitas.
 try {
@@ -32,6 +34,8 @@ try { await initPush(); } catch (err) { console.error('  Avisos push no disponib
 try { await initLive(); } catch (err) { console.error('  Contador de visitas no disponible:', err.message); }
 // Asistente virtual: crea sus tablas de estadísticas la primera vez. Si falla, el chat responde igual.
 try { await initChat(); } catch (err) { console.error('  Estadísticas del asistente no disponibles:', err.message); }
+// Formulario de clubs y recuento de eventos: crea sus tablas la primera vez.
+try { await initLeads(); } catch (err) { console.error('  Formulario de clubs no disponible:', err.message); }
 // Recogida en club: añade sus columnas si aún no existen (los pedidos las necesitan).
 await initOrderExtras();
 // Cambio de marca: los nombres comerciales de los packs pasan de PADEL DROP a RALLYBOX (solo ese texto; idempotente).
@@ -69,6 +73,10 @@ app.use('/api/visit', noStore, visitRouter);
 // 1c) Asistente virtual de la web pública.
 app.use('/api/chat', noStore, chatRouter);
 
+// 1d) Formulario de colaboración de clubs y recuento anónimo de eventos de la web.
+app.use('/api/club-leads', noStore, clubLeadRouter);
+app.use('/api/event', noStore, eventRouter);
+
 // 2) API del panel (JSON, solo administradores).
 app.use('/api', adminHeaders, noStore, apiLimiter, express.json({ limit: '20kb' }), loadUser, sameOrigin);
 app.use('/api/auth', authRouter);
@@ -79,6 +87,7 @@ app.use('/api/admin/orders', ordersRouter);
 app.use('/api/admin/push', pushRouter);
 app.use('/api/admin/live', liveRouter);
 app.use('/api/admin/chat', chatAdminRouter);
+app.use('/api/admin/leads', leadsAdminRouter);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 
 // 3) Panel /admin. El login y su CSS son públicos; todo lo demás exige sesión de administrador.
@@ -97,7 +106,10 @@ app.get('/admin/sw.js', (req, res) => res.type('text/javascript').sendFile(path.
 app.get('/admin/offline.html', (req, res) => res.sendFile(path.join(adminDir, 'offline.html')));
 app.use('/admin', requireAdminPage, express.static(adminDir, { index: 'index.html', extensions: ['html'] }));
 
-// 4) Web pública (la de siempre).
+// 4) URL propia de cada club colaborador (la de su QR): rallybox.es/clubes/guissona
+app.get('/clubes/:slug', clubLanding);
+
+// 5) Web pública.
 // Caché: imágenes y fuentes 7 días (no cambian de nombre a menudo); HTML, CSS y JS se revalidan siempre (ETag).
 // llms.txt se sirve como texto plano en UTF-8.
 const LONG = /\.(?:png|jpe?g|webp|avif|svg|ico|woff2?)$/i;
