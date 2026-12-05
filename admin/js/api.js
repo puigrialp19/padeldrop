@@ -46,5 +46,8 @@ export const api = {
   activityCount: (after) => request('GET', `/api/admin/activity/count${qs({ after })}`),
   liveSummary: () => request('GET', '/api/admin/live?summary=1'),
   sourceStats: (source) => request('GET', `/api/admin/live/source/${encodeURIComponent(source)}`),
+  profit: () => request('GET', '/api/admin/profit'),
+  saveProfitCosts: (costs) => request('PUT', '/api/admin/profit/costs', { costs }),
+  resetProfitCosts: () => request('DELETE', '/api/admin/profit/costs'),
   qrUrl: (text) => `/api/admin/live/qr.svg${qs({ text })}`,
 };

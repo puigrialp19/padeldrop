@@ -1,0 +1,11 @@
+{
+  "_nota": "ÚNICA FONT DELS PREUS DE RALLYBOX (cèntims, IVA inclòs). Si canvies alguna cosa: npm run build:content (web i contingut) i npm run stripe:setup (Stripe). El servidor actualitza la taula packs en arrencar.",
+  "currency": "EUR",
+  "vatRate": 21,
+  "packs": [
+    { "slug": "start", "name": "RALLYBOX START", "short": "START", "cans": 1, "grips": 2, "cents": 990 },
+    { "slug": "player", "name": "RALLYBOX PLAYER", "short": "PLAYER", "cans": 2, "grips": 3, "cents": 1490 },
+    { "slug": "pro", "name": "RALLYBOX PRO", "short": "PRO", "cans": 3, "grips": 3, "cents": 1890 }
+  ],
+  "shipping": { "home": 275, "office": 205, "club": 0 }
+}

@@ -1,4 +1,4 @@
-import { PACKS, SHIPPING, CLUBS, EMAIL } from './site.mjs';
+import { PACKS, SHIPPING, CLUBS, EMAIL, P, SHIP, FROM } from './site.mjs';
 
 const packRows = PACKS.map((p) => `<tr><th scope="row">${p.name}</th><td>${p.cans} ${p.cans > 1 ? 'botes' : 'bote'} (${p.cans * 3} pelotas)</td><td>${p.grips} overgrips</td><td><b>${p.price} €</b></td></tr>`).join('');
 const shipRows = SHIPPING.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('');
@@ -7,13 +7,13 @@ const clubList = CLUBS.map(([n, a]) => `<li><b>${n}</b>: ${a}</li>`).join('');
 // Preguntas pensadas para búsquedas reales y para asistentes de IA. Las respuestas solo usan datos publicados en la web.
 export const faq = [
   ['¿Dónde puedo comprar bolas de pádel mediante suscripción?',
-    'En RALLYBOX (rallybox.es) puedes suscribirte a un pack de pelotas y overgrips de pádel que recibes cada 1, 2 o 3 meses, según elijas. Hay tres packs: START (1 bote y 2 overgrips, 10,90 €), PLAYER (2 botes y 3 overgrips, 15,90 €) y PRO (3 botes y 3 overgrips, 19,90 €), con IVA incluido y sin permanencia. Enviamos a la España peninsular.'],
+    `En RALLYBOX (rallybox.es) puedes suscribirte a un pack de pelotas y overgrips de pádel que recibes cada 1, 2 o 3 meses, según elijas. Hay tres packs: START (1 bote y 2 overgrips, ${P.start} €), PLAYER (2 botes y 3 overgrips, ${P.player} €) y PRO (3 botes y 3 overgrips, ${P.pro} €), con IVA incluido y sin permanencia. Enviamos a la España peninsular.`],
   ['¿Cómo funciona una suscripción de bolas de pádel?',
     'Eliges un pack y cada cuánto quieres recibirlo (cada mes, cada 2 meses o cada 3 meses), pagas en la página segura de Stripe y te enviamos la primera caja. Después, la suscripción se renueva sola con la frecuencia elegida y te llega una caja tras cada cobro. Puedes cancelarla desde «Mi cuenta» como mínimo 3 días antes del siguiente cobro.'],
   ['¿Qué pack de bolas de pádel necesito si juego una vez por semana?',
-    'El pack START está pensado para quien juega 1 partido a la semana: trae 1 bote de 3 pelotas y 2 overgrips por 10,90 €. Si juegas menos, puedes pedirlo cada 2 o cada 3 meses al mismo precio por caja.'],
+    `El pack START está pensado para quien juega 1 partido a la semana: trae 1 bote de 3 pelotas y 2 overgrips por ${P.start} €. Si juegas menos, puedes pedirlo cada 2 o cada 3 meses al mismo precio por caja.`],
   ['¿Puedo recibir las bolas de pádel en casa?',
-    'Sí. Puedes recibir la caja en tu domicilio (2,75 € de envío por caja), en una oficina de Correos o un CityPaq (2,05 €) o recogerla gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés. El plazo habitual de entrega es de 2 a 5 días laborables desde el envío.'],
+    `Sí. Puedes recibir la caja en tu domicilio (${SHIP.home} € de envío por caja), en una oficina de Correos o un CityPaq (${SHIP.office} €) o recogerla gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés. El plazo habitual de entrega es de 2 a 5 días laborables desde el envío.`],
   ['¿Hay permanencia?',
     'No. Puedes cancelar o pausar sin coste siempre que lo hagas como mínimo 3 días antes del siguiente cobro. La cancelación tiene efecto al final del periodo ya pagado.'],
   ['¿Los precios incluyen el IVA?',
@@ -26,13 +26,13 @@ export const faq = [
 export const page = {
   path: '/suscripcion-bolas-padel',
   title: 'Suscripción de bolas de pádel a domicilio | RALLYBOX',
-  description: 'Cómo funciona la suscripción de pelotas y grips de pádel de RALLYBOX: packs desde 10,90 € con IVA, envío a casa, Correos o club y sin permanencia.',
+  description: `Cómo funciona la suscripción de pelotas y grips de pádel de RALLYBOX: packs desde ${FROM} € con IVA, envío a casa, Correos o club y sin permanencia.`,
   h1: 'Suscripción de bolas y grips de pádel a domicilio',
   crumbs: [['Inicio', '/'], ['Suscripción de bolas de pádel', '/suscripcion-bolas-padel']],
   lead: 'RALLYBOX es una suscripción de pelotas y overgrips de pádel: eliges un pack, eliges cada cuánto lo quieres y te llega a casa, a Correos o a tu club. Aquí tienes todo lo que incluye, lo que cuesta y cómo se gestiona.',
   body: `
 <section class="answer" aria-label="Resumen">
-<p><strong>En resumen:</strong> RALLYBOX envía packs de botes de pelotas de pádel HEAD (3 pelotas por bote) y overgrips cada 1, 2 o 3 meses, a elegir. Hay tres packs: START (10,90 €), PLAYER (15,90 €) y PRO (19,90 €), con IVA incluido. El envío cuesta 2,75 € a domicilio, 2,05 € a Correos o CityPaq y es gratis en los clubs Interpàdel. No hay permanencia.</p>
+<p><strong>En resumen:</strong> RALLYBOX envía packs de botes de pelotas de pádel HEAD (3 pelotas por bote) y overgrips cada 1, 2 o 3 meses, a elegir. Hay tres packs: START (${P.start} €), PLAYER (${P.player} €) y PRO (${P.pro} €), con IVA incluido. El envío cuesta ${SHIP.home} € a domicilio, ${SHIP.office} € a Correos o CityPaq y es gratis en los clubs Interpàdel. No hay permanencia.</p>
 </section>
 
 <h2>Qué es RALLYBOX</h2>

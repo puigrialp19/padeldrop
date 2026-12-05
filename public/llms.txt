@@ -3,9 +3,9 @@
 > RALLYBOX (www.rallybox.es) es una tienda online española de suscripción de pelotas de pádel HEAD y overgrips. Envía packs cada 1, 2 o 3 meses, a elegir, a domicilio, a una oficina de Correos o CityPaq, o para recoger gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés (Lleida). Sin permanencia. Precios con IVA incluido.
 
 ## Packs (precio por caja, IVA incluido)
-- START: 1 bote de 3 pelotas de pádel HEAD y 2 overgrips, 10,90 €
-- PLAYER: 2 botes de 3 pelotas de pádel HEAD y 3 overgrips, 15,90 €
-- PRO: 3 botes de 3 pelotas de pádel HEAD y 3 overgrips, 19,90 €
+- START: 1 bote de 3 pelotas de pádel HEAD y 2 overgrips, 9,90 €
+- PLAYER: 2 botes de 3 pelotas de pádel HEAD y 3 overgrips, 14,90 €
+- PRO: 3 botes de 3 pelotas de pádel HEAD y 3 overgrips, 18,90 €
 - El precio por caja es el mismo con envío cada mes, cada 2 meses o cada 3 meses.
 
 ## Envío por caja (IVA incluido)

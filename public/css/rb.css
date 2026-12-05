@@ -197,7 +197,10 @@ em{font-style:normal}
 .plan.f .kit{background:rgba(10,10,10,.06);border-color:rgba(10,10,10,.1)}
 .plan.f .kit .plus{color:#3b4a00}
 .plan.f .price{border-color:rgba(10,10,10,.2)}
-.plan .badge{position:absolute;top:22px;right:-44px;transform:rotate(45deg);width:180px;padding:7px 0;text-align:center;background:var(--ink);color:var(--lime);font:800 12px/1 var(--bd);letter-spacing:.18em;text-transform:uppercase}
+.plan .badge{position:relative;align-self:flex-start;margin:-16px 0 14px;display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--ink);color:var(--lime);font:800 11px/1 var(--bd);letter-spacing:.14em;text-transform:uppercase;box-shadow:0 6px 18px rgba(10,10,10,.22)}
+.plan .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(198,255,0,.25)}
+.plan.f{box-shadow:0 28px 60px -24px rgba(198,255,0,.45)}
+@media (min-width:981px){.plan.f{transform:translateY(-12px)}.plan.f:hover{transform:translateY(-18px)}}
 .plan.pro::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:2px solid rgba(198,255,0,.16);z-index:-1}
 .plan.start::after{content:"";position:absolute;left:-40px;bottom:-120px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(198,255,0,.1),transparent 70%);z-index:-1}
 .pnote{text-align:center;font-size:13.5px;color:var(--mut);max-width:720px;margin:32px auto 0}

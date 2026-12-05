@@ -53,7 +53,7 @@ function kit(p){
 }
 function drawPlans(){
   pl.innerHTML=PLANS.map(function(p){
-    return '<article class="plan '+(p.featured?"f":p.id)+'" aria-label="'+esc(p.name)+'">'+(p.featured?'<span class="badge">Recomendado</span>':'')+
+    return '<article class="plan '+(p.featured?"f":p.id)+'" aria-label="'+esc(p.name)+'">'+(p.featured?'<span class="badge">Mejor equilibrio</span>':'')+
     '<div class="pn"><h3>'+esc(p.short||p.name)+'</h3><small>'+esc(p.tag||"")+'</small></div>'+
     '<p class="who">'+esc(p.who||"")+'</p>'+
     '<div class="kit" role="img" aria-label="'+botes(p.cans)+' de pelotas HEAD y '+p.grips+' overgrips">'+kit(p)+'</div>'+

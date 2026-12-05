@@ -9,6 +9,14 @@
 //
 // Uso:  node iniciar-padel-drop.js stripe     (o: npm run stripe:setup)
 // Se puede repetir: lo que ya existe se reutiliza, no se duplica.
+//
+// CAMBIO DE PRECIOS (los precios salen de config/pricing.json), en dos fases para no romper la web en directo:
+//   1) npm run stripe:setup
+//        Crea los precios y enlaces nuevos SIN tocar los antiguos (la web publicada sigue cobrando con sus enlaces)
+//        y escribe public/js/links.js con los enlaces nuevos. Después se publica la web.
+//   2) npm run stripe:setup -- --retirar-antiguos
+//        Cuando la web nueva ya está publicada: archiva los precios antiguos y desactiva los enlaces antiguos.
+//   Las suscripciones activas NO cambian en ninguna fase: siguen con su precio hasta que el cliente cancele.
 // La clave secreta se pide por pantalla y NO se guarda en ningún archivo.
 import { createInterface } from 'node:readline/promises';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -16,17 +24,19 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import Stripe from 'stripe';
 import { PICKUP_CLUBS } from '../services/clubs.js';
+import { PRICING } from '../pricing.js';
 
 // No usa la base de datos: no importa server/config.js (que exige DATABASE_URL).
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-const PACKS = [
-  { slug: 'start', name: 'RALLYBOX START', cans: 1, grips: 2, cents: 1090, who: 'Pack Básico' },
-  { slug: 'player', name: 'RALLYBOX PLAYER', cans: 2, grips: 3, cents: 1590, who: 'Pack Intermedio' },
-  { slug: 'pro', name: 'RALLYBOX PRO', cans: 3, grips: 3, cents: 1990, who: 'Pack Premium' },
-];
-const SHIPPING = { slug: 'envio', name: 'Envío mensual a domicilio', cents: 275 };
-const OFFICE = { slug: 'envio-oficina', name: 'Envío mensual a oficina de Correos o CityPaq', cents: 205 };
+// Precios (céntimos, IVA incluido): config/pricing.json
+const WHO = { start: 'Pack Básico', player: 'Pack Intermedio', pro: 'Pack Premium' };
+const PACKS = PRICING.packs.map((p) => ({ slug: p.slug, name: p.name, cans: p.cans, grips: p.grips, cents: p.cents, who: WHO[p.slug] || p.name }));
+const SHIPPING = { slug: 'envio', name: 'Envío mensual a domicilio', cents: PRICING.shipping.home };
+const OFFICE = { slug: 'envio-oficina', name: 'Envío mensual a oficina de Correos o CityPaq', cents: PRICING.shipping.office };
+// Fase 2 del cambio de precios: archivar precios y desactivar enlaces antiguos (ver arriba).
+const RETIRE = process.argv.includes('--retirar-antiguos');
+const retired = { prices: 0, links: 0 };
 const botes = (n) => (n === 1 ? '1 bote' : `${n} botes`);
 const COUPON_ID = 'INTERPADEL10-PACK';
 const PROMO_CODE = 'INTERPADEL-GUISSONA-TARREGA-GOLMES-3';
@@ -63,6 +73,7 @@ async function ensurePrice(stripe, product, slug, cents, nickname, months = 1) {
   const { data } = await stripe.prices.list({ lookup_keys: [lookup], active: true, limit: 1 });
   if (data[0] && data[0].unit_amount === cents && data[0].product === product.id && (data[0].recurring?.interval_count || 1) === months) {
     ok(`precio ${eur(cents)} ${per}: ya existía (${data[0].id})`);
+    if (RETIRE) await retireOldPrices(stripe, product, slug, months, data[0].id);
     return data[0];
   }
   const price = await stripe.prices.create({
@@ -70,10 +81,19 @@ async function ensurePrice(stripe, product, slug, cents, nickname, months = 1) {
     tax_behavior: 'inclusive', nickname, lookup_key: lookup, transfer_lookup_key: true, metadata: { pd_slug: slug, meses: String(months) },
   });
   if (months === 1) await stripe.products.update(product.id, { default_price: price.id });
-  // El precio anterior se archiva: las suscripciones que ya lo usan siguen igual, pero no se ofrece a nuevos clientes
-  if (data[0] && data[0].id !== price.id) await stripe.prices.update(data[0].id, { active: false });
-  ok(`precio ${eur(cents)} ${per}: creado (${price.id})${data[0] ? ` · archivado el anterior de ${eur(data[0].unit_amount)} €` : ''}`);
+  ok(`precio ${eur(cents)} ${per}: creado (${price.id})${data[0] ? ` · el anterior de ${eur(data[0].unit_amount)} € sigue activo hasta la fase 2 (--retirar-antiguos)` : ''}`);
+  if (RETIRE) await retireOldPrices(stripe, product, slug, months, price.id);
   return price;
+}
+
+/** Fase 2: archiva los otros precios activos del mismo producto y frecuencia. Las suscripciones que los usan siguen igual. */
+async function retireOldPrices(stripe, product, slug, months, keepId) {
+  for await (const pr of stripe.prices.list({ product: product.id, active: true, limit: 100 })) {
+    if (pr.id === keepId || pr.metadata?.pd_slug !== slug || (pr.recurring?.interval_count || 1) !== months) continue;
+    await stripe.prices.update(pr.id, { active: false });
+    retired.prices += 1;
+    ok(`precio antiguo ${eur(pr.unit_amount)} € (${pr.id}): archivado (las suscripciones que lo usan no cambian)`);
+  }
 }
 
 /** Cupón de socio limitado a los productos de los packs: descuenta el pack, nunca el envío. */
@@ -103,18 +123,22 @@ async function ensureCoupon(stripe, packProductIds) {
 /** Firma de los campos personalizados de un enlace (clave y opciones), para saber si hay que rehacerlo. */
 const fieldsKey = (fields = []) => fields.map((f) => `${f.key}:${f.type}:${(f.dropdown?.options || []).map((o) => o.value).join('|')}`).join();
 
-/** Enlace de pago activo con metadata.pd_slug, los mismos precios y los mismos campos; si no, se crea uno nuevo (y se desactiva el viejo). */
+/** Enlace de pago activo con metadata.pd_slug, los mismos precios y los mismos campos; si no, se crea uno nuevo.
+ *  Los enlaces viejos (precios o campos antiguos) solo se desactivan en la fase 2 (--retirar-antiguos). */
+let allLinks = null;
+async function activeLinks(stripe) {
+  if (!allLinks) { allLinks = []; for await (const l of stripe.paymentLinks.list({ active: true, limit: 100 })) allLinks.push(l); }
+  return allLinks;
+}
 async function ensureLink(stripe, slug, label, prices, params) {
   const want = prices.map((p) => p.id).sort().join();
-  const links = await stripe.paymentLinks.list({ active: true, limit: 100 });
-  for (const l of links.data.filter((x) => x.metadata?.pd_slug === slug)) {
+  let found = null;
+  for (const l of (await activeLinks(stripe)).filter((x) => x.metadata?.pd_slug === slug)) {
     const items = await stripe.paymentLinks.listLineItems(l.id, { limit: 10 });
-    if (items.data.map((i) => i.price.id).sort().join() === want && fieldsKey(l.custom_fields) === fieldsKey(params.custom_fields)) {
-      ok(`enlace ${label}: ya existía`);
-      return l;
-    }
-    await stripe.paymentLinks.update(l.id, { active: false }); // precios o campos antiguos: se desactiva
+    if (!found && items.data.map((i) => i.price.id).sort().join() === want && fieldsKey(l.custom_fields) === fieldsKey(params.custom_fields)) { found = l; continue; }
+    if (RETIRE) { await stripe.paymentLinks.update(l.id, { active: false }); retired.links += 1; ok(`enlace antiguo ${label}: desactivado`); }
   }
+  if (found) { ok(`enlace ${label}: ya existía`); return found; }
   const link = await stripe.paymentLinks.create({
     line_items: prices.map((p) => ({ price: p.id, quantity: 1 })),
     allow_promotion_codes: true,
@@ -320,7 +344,9 @@ async function main() {
   else console.log('     STRIPE_WEBHOOK_SECRET = (el whsec_ del webhook, en Stripe → Desarrolladores → Webhooks)');
   console.log('     STRIPE_SECRET_KEY     = una clave RESTRINGIDA nueva de ESTA cuenta (Customers: Read, Subscriptions: Read)');
   console.log(`     STRIPE_SHIPPING_PRICE_ID = ${shipPrice.id}`);
-  console.log('\n  3) Publica los enlaces nuevos de la web: dímelo y lo subo, o ejecuta  node iniciar-padel-drop.js publicar');
+  console.log('\n  3) Publica la web con los enlaces nuevos (git push) y prueba un enlace nuevo de cada pack.');
+  if (RETIRE) console.log(`\n  Fase 2 hecha: ${retired.prices} precios antiguos archivados y ${retired.links} enlaces antiguos desactivados.`);
+  else console.log('\n  4) Con la web nueva ya publicada: npm run stripe:setup -- --retirar-antiguos  (archiva los precios y enlaces antiguos)');
   console.log('  ================================================================\n');
 }
 

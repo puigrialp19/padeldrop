@@ -21,7 +21,7 @@ var CONFIG={
   clubs:{guissona:{name:"Interpàdel Guissona",code:"RALLYBOX-GUISSONA",pickup:true},tarrega:{name:"Interpàdel Tàrrega",code:"RALLYBOX-TARREGA",pickup:true},golmes:{name:"Interpàdel Golmés",code:"RALLYBOX-GOLMES",pickup:true}}
 };
 var PLANS=[
-  {id:"start",name:"RALLYBOX START",short:"Start",tag:"Pack básico",who:"Sencillo y accesible. Ideal para 1 partido a la semana.",grips:2,cans:1,price:10.9,eq:"Lo justo para llegar a punto a tu partido semanal. IVA incluido."},
-  {id:"player",name:"RALLYBOX PLAYER",short:"Player",tag:"Pack intermedio",who:"El equilibrio entre cantidad y precio.",grips:3,cans:2,price:15.9,featured:true,eq:"El equilibrio perfecto: bolas nuevas y grip fresco en cada caja. IVA incluido."},
-  {id:"pro",name:"RALLYBOX PRO",short:"Pro",tag:"Pack premium",who:"Para jugadores que consumen más material.",grips:3,cans:3,price:19.9,eq:"Máxima reserva para los que no salen de la pista. IVA incluido."}
+  {id:"start",name:"RALLYBOX START",short:"Start",tag:"Pack básico",who:"Sencillo y accesible. Ideal para 1 partido a la semana.",grips:2,cans:1,price:9.9,eq:"Lo justo para llegar a punto a tu partido semanal. IVA incluido."},
+  {id:"player",name:"RALLYBOX PLAYER",short:"Player",tag:"Pack intermedio",who:"El equilibrio entre cantidad y precio.",grips:3,cans:2,price:14.9,featured:true,eq:"El equilibrio perfecto: bolas nuevas y grip fresco en cada caja. IVA incluido."},
+  {id:"pro",name:"RALLYBOX PRO",short:"Pro",tag:"Pack premium",who:"Para jugadores que consumen más material.",grips:3,cans:3,price:18.9,eq:"Máxima reserva para los que no salen de la pista. IVA incluido."}
 ];

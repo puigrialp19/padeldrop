@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, EMAIL, PACKS, SHIPPING, CLUBS } from '../../content/site.mjs';
 import { page as sub, faq as subFaq } from '../../content/suscripcion.mjs';
 import { posts } from '../../content/blog.mjs';
+import { syncPrices } from './sync-prices.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const pub = path.join(root, 'public');
@@ -153,4 +154,6 @@ ${CLUBS.map(([n, a]) => `- ${n}: ${a}`).join('\n')}
 - [Blog](${SITE}/blog/): guías sobre bolas y grips de pádel
 ${sorted.map((p) => `- [${p.h1}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
 `);
+// 6 · Precios de la portada y de js/config.js desde config/pricing.json (única fuente de precios)
+syncPrices(root);
 console.log('Contenido generado.');
