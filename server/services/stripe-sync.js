@@ -246,7 +246,8 @@ async function syncCheckout(stripe, session) {
   // Solo sirve para medir qué club o campaña trae clientes; no cambia precios ni descuentos.
   const ref = cleanRef(session.client_reference_id);
   if (ref) await sql`UPDATE subscriptions SET ref_source = ${ref}, updated_at = now() WHERE stripe_subscription_id = ${subId}`;
-  countEvent('purchase', ref).catch(() => {});
+  const [bought] = await sql`SELECT p.name FROM subscriptions s JOIN packs p ON p.id = s.pack_id WHERE s.stripe_subscription_id = ${subId}`;
+  countEvent('purchase', ref, [`${u.first_name} ${u.last_name}`.trim() || u.email, bought?.name].filter(Boolean).join(' · '), `#/clientes/${userId}`).catch(() => {});
   // Con la dirección (y la oficina) ya completas, el primer pedido pasa a Packlink si aún no estaba
   const [local] = await sql`SELECT id FROM subscriptions WHERE stripe_subscription_id = ${subId}`;
   await sendSubscriptionToPacklink(local?.id);

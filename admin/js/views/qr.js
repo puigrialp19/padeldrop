@@ -17,6 +17,28 @@ const T = {
   },
 };
 
+// Textos de la lista de inscripción (para dejar en la recepción del club)
+const L = {
+  es: {
+    kicker: 'Lista de inscripción', club: 'Club', title: 'Apúntate y recoge tus pelotas HEAD y grips en el club',
+    sub: (pick) => ['Escribe tus datos y marca el pack y cada cuánto lo quieres', 'Te contactaremos para confirmar tu pedido', pick && 'Recogida gratis en el club', 'Sin permanencia'].filter(Boolean).join(' · '),
+    per: '/caja', iva: 'IVA incluido', content: (c, g) => `${c === 1 ? '1 bote' : `${c} botes`} de pelotas HEAD + ${g} overgrips`,
+    cols: ['Nombre y apellidos', 'Teléfono', 'Correo electrónico', 'Pack', 'Cada'], months: 'meses',
+    scan: '¿Prefieres apuntarte desde el móvil?', scan2: 'Escanea el código y elige tu pack en la web.',
+    privacy: (mail) => `Responsable: RALLYBOX. Usamos estos datos solo para gestionar tu pedido y contactarte sobre él. Al apuntarte aceptas que te contactemos con ese fin. Más información y ejercicio de tus derechos en rallybox.es/#/privacidad o en ${mail}.`,
+  },
+  ca: {
+    kicker: "Llista d'inscripció", club: 'Club', title: 'Apunta-t\'hi i recull les teves pilotes HEAD i grips al club',
+    sub: (pick) => ['Escriu les teves dades i marca el pack i cada quant el vols', 'Et contactarem per confirmar la comanda', pick && 'Recollida gratis al club', 'Sense permanència'].filter(Boolean).join(' · '),
+    per: '/caixa', iva: 'IVA inclòs', content: (c, g) => `${c === 1 ? '1 pot' : `${c} pots`} de pilotes HEAD + ${g} overgrips`,
+    cols: ['Nom i cognoms', 'Telèfon', 'Correu electrònic', 'Pack', 'Cada'], months: 'mesos',
+    scan: "Prefereixes apuntar-t'hi des del mòbil?", scan2: 'Escaneja el codi i tria el teu pack al web.',
+    privacy: (mail) => `Responsable: RALLYBOX. Fem servir aquestes dades només per gestionar la teva comanda i contactar-te sobre ella. En apuntar-t'hi acceptes que et contactem amb aquesta finalitat. Més informació i exercici dels teus drets a rallybox.es/#/privacidad o a ${mail}.`,
+  },
+};
+const MAIL = 'rallyboox@gmail.com';
+const ROWS = 13;
+
 // Clubs con recogida gratis (los mismos que en public/js/config.js y server/services/clubs.js)
 const PICKUP = /interp[aà]del (guissona|t[aà]rrega|golm[eé]s)/i;
 
@@ -47,6 +69,54 @@ function poster(s, packs, qr, link, ship) {
       </div>
     </div>
     <footer class="bg-black px-[6%] py-[2.5%] text-center text-[clamp(9px,1.8vw,12pt)] font-semibold text-white print:text-[4.25mm] print:[print-color-adjust:exact]"><span class="block font-display text-[1.45em] font-extrabold tracking-wide">${esc(web)}</span>${esc(t.foot(ship, PICKUP.test(s.name)))}</footer>
+  </article>`;
+}
+
+// Lista de inscripción A4 en vertical. Todo en mm para que lo impreso mida exacto; en pantalla se ve reducida (zoom).
+function sheet(s, packs, qr, link) {
+  const t = L[s.lang], pick = PICKUP.test(s.name), web = link ? new URL(link).host : location.host;
+  const box = '<span class="inline-block h-[4.2mm] w-[4.2mm] rounded-[1mm] border-[0.4mm] border-black align-middle"></span>';
+  const order = ['start', 'player', 'pro'];
+  const ps = [...packs].sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+  const th = 'border-b-[0.5mm] border-black px-[2mm] pb-[1.5mm] text-left text-[2.9mm] font-bold uppercase tracking-[0.06em]';
+  return `
+  <article class="sheet flex h-[297mm] w-[210mm] flex-col overflow-hidden bg-white font-sans text-black">
+    <header class="flex h-[30mm] shrink-0 items-center justify-between bg-black px-[12mm] [print-color-adjust:exact]">
+      <img src="/assets/img/logo-rallybox.png" alt="RALLYBOX" class="h-[17mm] w-auto">
+      <div class="text-right">
+        <p class="font-display text-[8.5mm] font-extrabold uppercase leading-none text-lime">${esc(t.kicker)}</p>
+        <p class="mt-[1.5mm] text-[4.2mm] font-semibold text-white">${s.name ? esc(s.name) : `${t.club}: ______________________`}</p>
+      </div>
+    </header>
+    <div class="px-[12mm] pt-[7mm]">
+      <h1 class="font-display text-[8.2mm] font-extrabold uppercase leading-[0.95]">${esc(t.title)}</h1>
+      <p class="mt-[2.5mm] text-[3.4mm] leading-snug text-neutral-700">${esc(t.sub(pick))}</p>
+      ${ps.length ? `<div class="mt-[5mm] grid grid-cols-3 gap-[4mm]">${ps.map((p) => `
+        <div class="rounded-[3mm] border-[0.5mm] border-black px-[4mm] py-[3mm] ${p.slug === 'player' ? 'bg-lime [print-color-adjust:exact]' : ''}">
+          <p class="flex items-baseline justify-between gap-[2mm]"><b class="font-display text-[6.5mm] font-extrabold uppercase leading-none">${esc(p.slug.toUpperCase())}</b><b class="font-display text-[6mm] font-extrabold leading-none whitespace-nowrap">${eur(p.priceCents)}<small class="text-[3mm] font-semibold">${t.per}</small></b></p>
+          <p class="mt-[1.5mm] text-[3mm] leading-tight">${esc(t.content(p.cans, p.grips))}</p>
+        </div>`).join('')}</div>
+      <p class="mt-[1.5mm] text-right text-[2.6mm] text-neutral-600">${t.iva}</p>` : ''}
+    </div>
+    <div class="flex-1 px-[12mm] pt-[4mm]">
+      <table class="w-full table-fixed border-collapse">
+        <colgroup><col class="w-[7mm]"><col><col class="w-[30mm]"><col class="w-[44mm]"><col class="w-[30mm]"><col class="w-[25mm]"></colgroup>
+        <thead><tr><th class="${th}">#</th>${t.cols.map((c, i) => `<th class="${th}">${esc(c)}${i === 4 ? ` <span class="font-normal normal-case">(${t.months})</span>` : ''}</th>`).join('')}</tr>
+          <tr><th></th><th></th><th></th><th></th>
+            <th class="px-[1mm] pt-[1.2mm]"><span class="grid grid-cols-3 text-center text-[2.2mm] font-bold"><span>START</span><span>PLAYER</span><span>PRO</span></span></th>
+            <th class="px-[1mm] pt-[1.2mm]"><span class="grid grid-cols-3 text-center text-[2.6mm] font-bold"><span>1</span><span>2</span><span>3</span></span></th></tr></thead>
+        <tbody>${Array.from({ length: ROWS }, (_, i) => `<tr class="h-[10.6mm] border-b-[0.3mm] border-neutral-400">
+          <td class="px-[2mm] text-[3mm] font-bold text-neutral-500">${i + 1}</td><td></td><td></td><td></td>
+          <td class="px-[1mm]"><span class="grid grid-cols-3 justify-items-center">${box}${box}${box}</span></td>
+          <td class="px-[1mm]"><span class="grid grid-cols-3 justify-items-center">${box}${box}${box}</span></td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="flex shrink-0 items-center gap-[5mm] px-[12mm] pb-[5mm] pt-[4mm]">
+      <img src="${esc(qr)}" alt="" class="h-[24mm] w-[24mm] shrink-0">
+      <div class="w-[46mm] shrink-0"><p class="font-display text-[4.6mm] font-extrabold uppercase leading-tight">${esc(t.scan)}</p><p class="mt-[1mm] text-[2.9mm] leading-snug">${esc(t.scan2)}</p></div>
+      <p class="text-[2.35mm] leading-snug text-neutral-600">${esc(t.privacy(MAIL))}</p>
+    </div>
+    <footer class="shrink-0 bg-black py-[2.6mm] text-center font-display text-[4.6mm] font-extrabold uppercase tracking-wide text-white [print-color-adjust:exact]">${esc(web)}</footer>
   </article>`;
 }
 
@@ -86,10 +156,18 @@ export async function renderQr(view, { isStale }) {
           <button type="button" class="btn-primary" id="p-poster-a3">Imprimir cartel A3</button>
           <button type="button" class="btn-ghost" id="p-poster">Imprimir cartel A4</button>
           <button type="button" class="btn-ghost" id="p-cards">Imprimir 8 tarjetas</button>
+          <button type="button" class="btn-ghost" id="p-sheet">Imprimir lista de inscripción</button>
           <a class="btn-ghost" id="q-download" download>Descargar QR</a>
         </div>
       </form>
-      <div class="card bg-soft p-4 sm:p-6"><p class="label mb-3">Vista previa del cartel</p><div id="q-preview"></div></div>
+      <div class="card min-w-0 bg-soft p-4 sm:p-6">
+        <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Vista previa">
+          <button type="button" data-prev="poster" aria-pressed="true" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Cartel</button>
+          <button type="button" data-prev="sheet" aria-pressed="false" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Lista de inscripción</button>
+        </div>
+        <div id="q-preview"></div>
+        <p class="mt-3 text-xs text-muted" id="q-sheet-note" hidden>Lista para dejar en la recepción del club: los jugadores apuntan sus datos, el pack y cada cuánto lo quieren. Se imprime en A4 vertical, con el QR del club para quien prefiera hacerlo desde el móvil.</p>
+      </div>
     </div>`;
 
   let packs = [];
@@ -111,6 +189,13 @@ export async function renderQr(view, { isStale }) {
   };
   const qrSrc = () => api.qrUrl(link());
 
+  let prev = 'poster';
+  const paintTabs = () => view.querySelectorAll('[data-prev]').forEach((b) => {
+    const on = b.dataset.prev === prev;
+    b.setAttribute('aria-pressed', on);
+    b.classList.toggle('border-lime', on); b.classList.toggle('bg-lime', on); b.classList.toggle('text-black', on);
+    b.classList.toggle('border-line', !on); b.classList.toggle('bg-card', !on);
+  });
   const loadStats = debounce(async () => {
     try {
       const r = await api.sourceStats(`qr-${slugify(s.name) || 'club'}`);
@@ -122,7 +207,9 @@ export async function renderQr(view, { isStale }) {
     $('#q-link').textContent = link();
     $('#q-download').href = qrSrc();
     $('#q-download').setAttribute('download', `qr-${slugify(s.name) || 'club'}.svg`);
-    $('#q-preview').innerHTML = poster(s, packs, qrSrc(), link(), ship);
+    $('#q-preview').innerHTML = prev === 'sheet'
+      ? `<div class="overflow-hidden"><div class="mx-auto w-fit shadow-sm [zoom:0.42] sm:[zoom:0.6] 2xl:[zoom:0.75]">${sheet(s, packs, qrSrc(), link())}</div></div>`
+      : poster(s, packs, qrSrc(), link(), ship);
     loadStats();
   }, 200);
 
@@ -173,6 +260,11 @@ export async function renderQr(view, { isStale }) {
   }
   $('#p-poster').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship)));
   $('#p-poster-a3').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship), true));
+  view.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => {
+    prev = b.dataset.prev; paintTabs(); $('#q-sheet-note').hidden = prev !== 'sheet'; paint();
+  }));
+  paintTabs();
+  $('#p-sheet').addEventListener('click', () => printWith(sheet(s, packs, qrSrc(), link())));
   $('#p-cards').addEventListener('click', () => printWith(`<div class="grid h-[297mm] w-[210mm] grid-cols-2 grid-rows-4 gap-[4mm] bg-white p-[8mm]">${Array.from({ length: 8 }, () => card(s, qrSrc())).join('')}</div>`));
 
   paint();

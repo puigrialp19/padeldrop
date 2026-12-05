@@ -42,6 +42,8 @@ export const api = {
   chat: (days) => request('GET', `/api/admin/chat${qs({ days })}`),
   leads: (days) => request('GET', `/api/admin/leads${qs({ days })}`),
   setLead: (id, status) => request('PATCH', `/api/admin/leads/${encodeURIComponent(id)}`, { status }),
+  activity: (params) => request('GET', `/api/admin/activity${qs(params)}`),
+  activityCount: (after) => request('GET', `/api/admin/activity/count${qs({ after })}`),
   liveSummary: () => request('GET', '/api/admin/live?summary=1'),
   sourceStats: (source) => request('GET', `/api/admin/live/source/${encodeURIComponent(source)}`),
   qrUrl: (text) => `/api/admin/live/qr.svg${qs({ text })}`,

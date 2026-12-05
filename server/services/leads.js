@@ -1,6 +1,8 @@
 // Captación B2B y medición de la web pública.
 // - club_leads: solicitudes del formulario de /clubes (datos que el propio club nos envía para que le contactemos).
 // - site_events: recuento ANÓNIMO de acciones por día, evento y origen (sin IP, sin cookies, sin identificadores).
+// - site_activity: el mismo evento, uno a uno y con hora, para el registro «Actividad» del panel (90 días).
+//   Tampoco guarda IP ni identificadores del visitante: solo qué pasó, cuándo, desde qué origen y un detalle corto.
 import { sql } from '../db/db.js';
 import { TZ } from './metrics.js';
 
@@ -38,13 +40,62 @@ export async function initLeads() {
       n       integer NOT NULL DEFAULT 0,
       PRIMARY KEY (day, name, ref)
     );
-    ALTER TABLE site_events ENABLE ROW LEVEL SECURITY;`);
+    ALTER TABLE site_events ENABLE ROW LEVEL SECURITY;
+    CREATE TABLE IF NOT EXISTS site_activity (
+      id      bigserial PRIMARY KEY,
+      at      timestamptz NOT NULL DEFAULT now(),
+      name    text NOT NULL,
+      ref     text NOT NULL DEFAULT '',
+      detail  text NOT NULL DEFAULT '',
+      link    text NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS site_activity_at ON site_activity (at DESC);
+    ALTER TABLE site_activity ENABLE ROW LEVEL SECURITY;`);
+  await sql`DELETE FROM site_activity WHERE at < now() - interval '90 days'`;
 }
 
-export async function countEvent(name, ref = '') {
+/** Cuenta el evento del día y lo apunta en el registro de actividad (detail: texto corto; link: ruta del panel). */
+export async function countEvent(name, ref = '', detail = '', link = '') {
   if (!EVENTS.has(name)) return;
-  await sql`INSERT INTO site_events (day, name, ref, n) VALUES (${today()}, ${name}, ${cleanRef(ref)}, 1)
+  const r = cleanRef(ref);
+  await sql`INSERT INTO site_events (day, name, ref, n) VALUES (${today()}, ${name}, ${r}, 1)
     ON CONFLICT (day, name, ref) DO UPDATE SET n = site_events.n + 1`;
+  await sql`INSERT INTO site_activity (name, ref, detail, link) VALUES (${name}, ${r}, ${clean(detail, 160)}, ${clean(link, 80)})`;
+  // Limpieza ocasional (1 de cada 200 eventos) para no depender de reinicios
+  if (Math.random() < 0.005) sql`DELETE FROM site_activity WHERE at < now() - interval '90 days'`.catch(() => {});
+}
+
+const PACKS = { start: 'START', player: 'PLAYER', pro: 'PRO' };
+const AUDIENCE = { cliente: 'botón de clientes', club: 'botón de clubs' };
+const DELIVERY = { home: 'a domicilio', office: 'Correos o CityPaq', club: 'recogida en club' };
+/** Detalle seguro a partir de los datos que manda la web (solo valores conocidos, nada libre). */
+export function eventDetail(name, d = {}) {
+  const parts = [];
+  if (PACKS[d.pack]) parts.push(PACKS[d.pack]);
+  if (['1', '2', '3'].includes(String(d.freq))) parts.push(d.freq == 1 ? 'cada mes' : `cada ${d.freq} meses`);
+  if (DELIVERY[d.delivery]) parts.push(DELIVERY[d.delivery]);
+  const t = Number(d.times);
+  if (name === 'recommender_result' && [1, 2, 3, 4].includes(t)) parts.push(t === 4 ? 'juega 4 o más veces por semana' : `juega ${t} ${t === 1 ? 'vez' : 'veces'} por semana`);
+  if (AUDIENCE[d.audience]) parts.push(AUDIENCE[d.audience]);
+  return parts.join(' · ');
+}
+
+/** Registro de actividad: los últimos eventos (opcionalmente solo de unos tipos) y el resumen de hoy. */
+export async function listActivity({ names = null, limit = 200, before = null } = {}) {
+  const rows = await sql`SELECT id, at, name, ref, detail, link FROM site_activity
+    WHERE (${names}::text[] IS NULL OR name = ANY(${names}::text[])) AND (${before}::bigint IS NULL OR id < ${before}::bigint)
+    ORDER BY id DESC LIMIT ${Math.min(Math.max(limit, 1), 500)}`;
+  const todayRows = await sql`SELECT name, sum(n)::int AS n FROM site_events WHERE day = ${today()} GROUP BY name`;
+  const weekRows = await sql`SELECT name, sum(n)::int AS n FROM site_events WHERE day >= ${dayFmt.format(new Date(Date.now() - 6 * 864e5))} GROUP BY name`;
+  return { rows, today: Object.fromEntries(todayRows.map((r) => [r.name, r.n])), week: Object.fromEntries(weekRows.map((r) => [r.name, r.n])) };
+}
+
+/** Cuántos eventos importantes (ventas, pagos iniciados, formularios, WhatsApp) hay después de un id. */
+export async function activityCountAfter(id) {
+  const [r] = await sql`SELECT count(*)::int AS n, coalesce(max(id), 0)::bigint AS last FROM site_activity
+    WHERE id > ${Number(id) || 0} AND name IN ('purchase', 'begin_checkout', 'club_form_submit', 'whatsapp_click')`;
+  const [m] = await sql`SELECT coalesce(max(id), 0)::bigint AS last FROM site_activity`;
+  return { count: r.n, last: Number(m.last) };
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

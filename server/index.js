@@ -16,7 +16,7 @@ import { visitRouter, liveRouter } from './routes/live.js';
 import { initLive } from './services/live.js';
 import { chatRouter, chatAdminRouter } from './routes/chat.js';
 import { initChat } from './services/assistant.js';
-import { clubLeadRouter, eventRouter, clubLanding, leadsAdminRouter } from './routes/clubs.js';
+import { clubLeadRouter, eventRouter, clubLanding, leadsAdminRouter, activityAdminRouter } from './routes/clubs.js';
 import { initLeads } from './services/leads.js';
 
 // Comprobar la base de datos antes de aceptar visitas.
@@ -88,6 +88,7 @@ app.use('/api/admin/push', pushRouter);
 app.use('/api/admin/live', liveRouter);
 app.use('/api/admin/chat', chatAdminRouter);
 app.use('/api/admin/leads', leadsAdminRouter);
+app.use('/api/admin/activity', activityAdminRouter);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 
 // 3) Panel /admin. El login y su CSS son públicos; todo lo demás exige sesión de administrador.

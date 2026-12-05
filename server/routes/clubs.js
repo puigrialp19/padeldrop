@@ -2,7 +2,7 @@ import express, { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { config } from '../config.js';
 import { PARTNER_CLUBS, clubRef } from '../services/clubs.js';
-import { validateLead, saveLead, listLeads, setLeadStatus, countEvent, eventSummary, EVENTS } from '../services/leads.js';
+import { validateLead, saveLead, listLeads, setLeadStatus, countEvent, eventSummary, EVENTS, eventDetail, listActivity, activityCountAfter } from '../services/leads.js';
 import { notifyAdmins } from '../services/push.js';
 
 // Solo se aceptan peticiones enviadas desde la propia web (mismo criterio que el contador de visitas)
@@ -29,7 +29,7 @@ clubLeadRouter.post('/', leadLimiter, express.json({ limit: '8kb' }), async (req
     const { data, errors } = validateLead(body);
     if (errors) return res.status(422).json({ error: 'Revisa los campos marcados.', fields: errors });
     const row = await saveLead(data);
-    countEvent('club_form_submit', data.source).catch(() => {});
+    countEvent('club_form_submit', data.source, `${data.club_name} (${data.city}) · ${data.contact}`, `#/leads`).catch(() => {});
     notifyAdmins({
       title: 'Nuevo club interesado',
       body: `${data.club_name} (${data.city}) · ${data.contact} · ${data.phone}`,
@@ -46,7 +46,7 @@ eventRouter.post('/', eventLimiter, express.json({ limit: '1kb' }), (req, res) =
   const hasAdminCookie = (req.headers.cookie || '').includes(`${config.cookieName}=`);
   const { name, ref } = req.body || {};
   if (fromOwnSite(req) && !hasAdminCookie && EVENTS.has(name) && name !== 'purchase' && name !== 'club_form_submit') {
-    countEvent(name, ref).catch(() => {});
+    countEvent(name, ref, eventDetail(name, req.body || {})).catch(() => {});
   }
   res.status(204).end();
 });
@@ -56,7 +56,7 @@ eventRouter.post('/', eventLimiter, express.json({ limit: '1kb' }), (req, res) =
 export function clubLanding(req, res) {
   const slug = String(req.params.slug || '').toLowerCase();
   if (!PARTNER_CLUBS[slug]) return res.redirect(302, '/clubes');
-  countEvent('club_qr_visit', clubRef(slug)).catch(() => {});
+  countEvent('club_qr_visit', clubRef(slug), PARTNER_CLUBS[slug].name).catch(() => {});
   res.redirect(302, `/?ref=${clubRef(slug)}#planes`);
 }
 
@@ -74,4 +74,22 @@ leadsAdminRouter.patch('/:id', async (req, res, next) => {
     if (!row) return res.status(400).json({ error: 'Estado no válido.' });
     res.json(row);
   } catch (err) { next(err); }
+});
+
+// ---- Panel: registro de actividad de la web ----
+const GROUPS = {
+  ventas: ['purchase', 'begin_checkout', 'select_pack', 'club_code_used'],
+  clubs: ['club_form_submit', 'club_qr_visit', 'clubs_page_view', 'club_code_used'],
+  contacto: ['whatsapp_click', 'share_click'],
+  navegacion: ['view_packs', 'recommender_result', 'clubs_page_view'],
+};
+export const activityAdminRouter = Router();
+activityAdminRouter.get('/', async (req, res, next) => {
+  try {
+    const names = GROUPS[req.query.tipo] || null;
+    res.json(await listActivity({ names, before: Number(req.query.before) || null, limit: 150 }));
+  } catch (err) { next(err); }
+});
+activityAdminRouter.get('/count', async (req, res, next) => {
+  try { res.json(await activityCountAfter(req.query.after)); } catch (err) { next(err); }
 });

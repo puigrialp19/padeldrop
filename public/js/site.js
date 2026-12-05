@@ -17,7 +17,7 @@
     var r = data.ref || ref;
     try { window.dataLayer.push(Object.assign({ event: name, rb_ref: r || undefined }, data)); } catch (e) {}
     if (navigator.webdriver || !window.fetch) return;
-    fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, ref: r }), keepalive: true, credentials: 'same-origin' }).catch(function () {});
+    fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, ref: r, pack: data.pack, freq: data.freq, delivery: data.delivery, times: data.times, audience: data.audience }), keepalive: true, credentials: 'same-origin' }).catch(function () {});
   }
 
   /* ---------- Menú (móvil) y cabecera ---------- */

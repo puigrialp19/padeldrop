@@ -7,6 +7,7 @@ import { renderLive } from './views/live.js';
 import { renderQr } from './views/qr.js';
 import { renderChat } from './views/chat.js';
 import { renderLeads } from './views/leads.js';
+import { renderActivity, getSeen } from './views/activity.js';
 import { toast } from './ui.js';
 import { initPush } from './push.js';
 
@@ -25,6 +26,7 @@ const routes = [
   { re: /^\/clubs$/, nav: 'clubs', render: renderQr },
   { re: /^\/asistente$/, nav: 'asistente', render: renderChat },
   { re: /^\/leads$/, nav: 'leads', render: renderLeads },
+  { re: /^\/actividad$/, nav: 'actividad', render: renderActivity },
 ];
 
 export function parseHash() {
@@ -111,6 +113,19 @@ async function updateLiveBadge() {
 }
 updateLiveBadge();
 setInterval(updateLiveBadge, 15_000);
+// Actividad: cuántas cosas importantes (suscripciones, pagos iniciados, formularios, WhatsApp) desde tu última visita
+const actBadge = document.getElementById('activity-badge');
+async function updateActivityBadge() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const { count } = await api.activityCount(getSeen());
+    actBadge.textContent = count > 99 ? '99+' : count;
+    actBadge.hidden = !count || location.hash.startsWith('#/actividad');
+  } catch { /* sin conexión: se reintenta */ }
+}
+updateActivityBadge();
+setInterval(updateActivityBadge, 30_000);
+document.addEventListener('activity-seen', () => { actBadge.hidden = true; });
 addEventListener('hashchange', () => {
   // Al salir de Material para clubs se quita lo preparado para imprimir (allí se deja por si la impresora lo vuelve a pedir)
   if (!location.hash.startsWith('#/clubs')) { document.getElementById('print-root')?.remove(); document.getElementById('print-a3')?.remove(); }
