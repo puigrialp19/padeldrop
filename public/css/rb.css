@@ -568,3 +568,4 @@ fieldset{min-width:0}
 @media (max-width:560px){.freq legend{float:none;width:100%;text-align:center;margin:0 0 4px}.freq .seg{width:100%}.seg span{padding:11px 8px;font-size:13px}.sh-b .seg{width:100%}}
 @media (max-width:900px){.shead{grid-template-columns:1fr;gap:18px}.shead p{max-width:none}}
 @media (max-width:560px){.sec{padding:76px 0}.plan{padding:28px 22px 24px}.plan .kit{height:96px}.hero .facts{gap:8px 18px}.wa{right:max(16px,env(safe-area-inset-right))}}
+.menu a.btn,.menu a.btn:hover{color:var(--c)}

@@ -56,8 +56,8 @@ function drawPlans(){
     return '<article class="plan '+(p.featured?"f":p.id)+'" aria-label="'+esc(p.name)+'">'+(p.featured?'<span class="badge">Recomendado</span>':'')+
     '<div class="pn"><h3>'+esc(p.short||p.name)+'</h3><small>'+esc(p.tag||"")+'</small></div>'+
     '<p class="who">'+esc(p.who||"")+'</p>'+
-    '<div class="kit" role="img" aria-label="'+botes(p.cans)+' de pelotas y '+p.grips+' overgrips">'+kit(p)+'</div>'+
-    '<ul><li><span><b>'+botes(p.cans)+'</b> de pelotas de pádel <span class="each">'+each(freq)+'</span></span></li><li><span><b>'+p.grips+' overgrips</b> <span class="each">'+each(freq)+'</span></span></li><li>'+DLV_LI+'</li><li>Renovación automática, sin permanencia</li></ul>'+
+    '<div class="kit" role="img" aria-label="'+botes(p.cans)+' de pelotas HEAD y '+p.grips+' overgrips">'+kit(p)+'</div>'+
+    '<ul><li><span><b>'+botes(p.cans)+'</b> de pelotas HEAD <span class="each">'+each(freq)+'</span></span></li><li><span><b>'+p.grips+' overgrips</b> <span class="each">'+each(freq)+'</span></span></li><li>'+DLV_LI+'</li><li>Renovación automática, sin permanencia</li></ul>'+
     '<div class="price"><strong>'+eur(p.price)+'</strong><span class="per">/ '+per(freq)+'</span></div><p class="vat">IVA incluido · gastos de envío según la entrega</p>'+
     '<button class="btn wide'+(p.featured?" dark":"")+'" type="button" data-id="'+p.id+'">Elegir '+esc((p.short||p.name).toUpperCase())+'<span class="bi"><svg><use href="#i-arrow"/></svg></span></button></article>';
   }).join("");
@@ -84,7 +84,7 @@ function drawCart(){
   if(!cart){cb.innerHTML='<div class="empty-c"><p>Tu cesta está vacía. Elige un pack para empezar.</p><a class="btn" style="margin-top:18px" href="#planes" data-close>Ver packs<span class="bi"><svg><use href="#i-arrow"/></svg></span></a></div>';return}
   var p=planOf(cart),d=dlvOf(deliv),ship=d.ship,DLV=dlvList();
   cb.innerHTML=
-  '<div class="sum"><div class="sp"><span><b>'+esc(p.name)+'</b><small>'+botes(p.cans)+' de pelotas + '+p.grips+' overgrips</small></span></div>'+
+  '<div class="sum"><div class="sp"><span><b>'+esc(p.name)+'</b><small>'+botes(p.cans)+' de pelotas HEAD + '+p.grips+' overgrips</small></span></div>'+
   '<dl><div><dt>Pack</dt><dd>'+eur(p.price)+'</dd></div><div><dt>Frecuencia</dt><dd>'+cap(each(freq))+'</dd></div>'+
   '<div><dt>'+esc(d.what)+'</dt><dd>'+(ship?eur(ship):'Gratis')+'</dd></div>'+
   '<div class="tot"><dt>Total hoy<br><small>IVA incluido</small></dt><dd>'+eur(p.price+ship)+'</dd></div></dl>'+

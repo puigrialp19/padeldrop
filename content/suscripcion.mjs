@@ -18,7 +18,7 @@ export const faq = [
     'No. Puedes cancelar o pausar sin coste siempre que lo hagas como mínimo 3 días antes del siguiente cobro. La cancelación tiene efecto al final del periodo ya pagado.'],
   ['¿Los precios incluyen el IVA?',
     'Sí. Los precios de los packs y de los envíos incluyen el IVA. El total, con el envío desglosado, se muestra antes de pagar.'],
-  ['¿Cuántas pelotas trae cada bote?', 'Cada bote trae 3 pelotas de pádel.'],
+  ['¿Cuántas pelotas trae cada bote?', 'Cada bote trae 3 pelotas de pádel de la marca HEAD.'],
   ['¿Cómo gestiono o cancelo la suscripción?',
     `Desde «Mi cuenta» en rallybox.es entras al portal de cliente de Stripe con el correo con el que te suscribiste: allí ves tus facturas, cambias la tarjeta o la dirección y cancelas. También puedes escribirnos a ${EMAIL}.`],
 ];
@@ -32,7 +32,7 @@ export const page = {
   lead: 'RALLYBOX es una suscripción de pelotas y overgrips de pádel: eliges un pack, eliges cada cuánto lo quieres y te llega a casa, a Correos o a tu club. Aquí tienes todo lo que incluye, lo que cuesta y cómo se gestiona.',
   body: `
 <section class="answer" aria-label="Resumen">
-<p><strong>En resumen:</strong> RALLYBOX envía packs de botes de pelotas de pádel (3 pelotas por bote) y overgrips cada 1, 2 o 3 meses, a elegir. Hay tres packs: START (10,90 €), PLAYER (15,90 €) y PRO (19,90 €), con IVA incluido. El envío cuesta 2,75 € a domicilio, 2,05 € a Correos o CityPaq y es gratis en los clubs Interpàdel. No hay permanencia.</p>
+<p><strong>En resumen:</strong> RALLYBOX envía packs de botes de pelotas de pádel HEAD (3 pelotas por bote) y overgrips cada 1, 2 o 3 meses, a elegir. Hay tres packs: START (10,90 €), PLAYER (15,90 €) y PRO (19,90 €), con IVA incluido. El envío cuesta 2,75 € a domicilio, 2,05 € a Correos o CityPaq y es gratis en los clubs Interpàdel. No hay permanencia.</p>
 </section>
 
 <h2>Qué es RALLYBOX</h2>

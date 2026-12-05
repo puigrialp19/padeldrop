@@ -66,7 +66,7 @@ export const INTENCIONES = [
     packAware: true,
     r: (D, ctx) => ctx.pack
       ? { text: `El ${packLine(ctx.pack)} en cada caja, IVA incluido. ${ctx.pack.who ? ctx.pack.who + '.' : ''}`, pack: ctx.pack.id }
-      : { text: `Cada caja lleva botes de pelotas (3 pelotas por bote) y overgrips:\n• ${D.packs.map(packLine).join('\n• ')}\nPrecios por caja con IVA incluido; el envío va aparte según cómo la recibas.`, packs: true, quick: ['¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] },
+      : { text: `Cada caja lleva botes de pelotas HEAD (3 pelotas por bote) y overgrips:\n• ${D.packs.map(packLine).join('\n• ')}\nPrecios por caja con IVA incluido; el envío va aparte según cómo la recibas.`, packs: true, quick: ['¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] },
   },
   {
     id: 'precio', frases: ['cuanto cuesta', 'cuanto vale', 'cuanto sale', 'cuanto es', 'que precio', 'cuanto me cuesta', 'cuanto cuestan', 'cuanto valen'],
@@ -174,12 +174,12 @@ export const INTENCIONES = [
   {
     id: 'pelotas', frases: ['cuantas pelotas', 'pelotas por bote', 'pelotas trae', 'bolas por bote', 'cuantas bolas'],
     palabras: [],
-    r: (D) => ({ text: `Cada bote trae 3 pelotas de pádel. Así, el START lleva 3 pelotas, el PLAYER 6 y el PRO 9, además de los overgrips.` }),
+    r: (D) => ({ text: `Cada bote trae 3 pelotas de pádel HEAD. Así, el START lleva 3 pelotas, el PLAYER 6 y el PRO 9, además de los overgrips.` }),
   },
   {
     id: 'marca', frases: ['que marca', 'de que marca', 'que pelotas son', 'que bolas son', 'que modelo'],
     palabras: ['marca', 'marcas', 'modelo', 'head', 'bullpadel', 'wilson', 'babolat', 'dunlop', 'adidas', 'nox', 'siux'],
-    r: () => ({ text: 'La marca y el modelo de las pelotas y los overgrips no aparecen en la web, así que no te lo quiero decir sin estar seguro. Pregúntalo directamente al equipo:', wa: true }),
+    r: () => ({ text: 'Las pelotas son de la marca HEAD. Si quieres saber el modelo exacto o la marca de los overgrips, pregúntalo directamente al equipo:', wa: true }),
   },
   {
     id: 'gracias', frases: ['muchas gracias', 'vale gracias', 'ok gracias'],
