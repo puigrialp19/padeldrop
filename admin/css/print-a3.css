@@ -1,5 +1,8 @@
-/* Cartel en A3: el cartel mide un A4 (210 × 297 mm) y se amplía √2 para llenar la hoja A3 (297 × 420 mm). */
+/* Impresión en A3: el contenido (cartel o lista de inscripción) mide un A4 (210 × 297 mm) y se amplía √2
+   para llenar la hoja A3 (297 × 420 mm). Con margen 0 el navegador no imprime la fecha, el título, la web
+   ni el número de página arriba y abajo. */
 @media print {
-  @page { size: A3; margin: 0; }
+  @page { size: A3 portrait; margin: 0; }
+  html, body { margin: 0 !important; padding: 0 !important; }
   #print-root { zoom: 1.41421; }
 }

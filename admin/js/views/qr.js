@@ -88,7 +88,7 @@ function poster(s, packs, qr, link, ship) {
   </article>`;
 }
 
-// Lista de inscripción A4 en vertical. Todo en mm para que lo impreso mida exacto; en pantalla se ve reducida (zoom).
+// Lista de inscripción: se maqueta como un A4 vertical (todo en mm) y al imprimir print-a3.css la amplía a toda la hoja A3, sin márgenes.
 function sheet(s, packs, qr, link) {
   const t = L[s.lang], pick = PICKUP.test(s.name), web = link ? new URL(link).host : location.host;
   const box = '<span class="inline-block h-[4.2mm] w-[4.2mm] rounded-[1mm] border-[0.4mm] border-black align-middle"></span>';
@@ -176,7 +176,7 @@ export async function renderQr(view, { isStale }) {
           <button type="button" class="btn-primary" id="p-poster-a3">Imprimir cartel A3</button>
           <button type="button" class="btn-ghost" id="p-poster">Imprimir cartel A4</button>
           <button type="button" class="btn-ghost" id="p-cards">Imprimir 8 tarjetas</button>
-          <button type="button" class="btn-ghost" id="p-sheet">Imprimir lista de inscripción</button>
+          <button type="button" class="btn-ghost" id="p-sheet">Imprimir lista de inscripción (A3)</button>
           <a class="btn-ghost" id="q-download" download>Descargar QR</a>
         </div>
       </form>
@@ -187,7 +187,7 @@ export async function renderQr(view, { isStale }) {
           <button type="button" data-prev="cards" aria-pressed="false" class="rounded-full border px-4 py-1.5 text-sm font-semibold">Tarjetas</button>
         </div>
         <div id="q-preview"></div>
-        <p class="mt-3 text-xs text-muted" id="q-sheet-note" hidden>Lista para dejar en la recepción del club: los jugadores apuntan sus datos, el pack y cada cuánto lo quieren. Se imprime en A4 vertical, con el QR del club para quien prefiera hacerlo desde el móvil.</p>
+        <p class="mt-3 text-xs text-muted" id="q-sheet-note" hidden>Lista para dejar en la recepción del club: los jugadores apuntan sus datos, el pack y cada cuánto lo quieren. Se imprime en A3 vertical, a toda la hoja, con el QR del club para quien prefiera hacerlo desde el móvil.</p>
       </div>
     </div>`;
 
@@ -294,7 +294,7 @@ export async function renderQr(view, { isStale }) {
     prev = b.dataset.prev; paintTabs(); $('#q-sheet-note').hidden = prev !== 'sheet'; paint();
   }));
   paintTabs();
-  $('#p-sheet').addEventListener('click', () => printWith(sheet(s, packs, qrSrc(), link())));
+  $('#p-sheet').addEventListener('click', () => printWith(sheet(s, packs, qrSrc(), link()), true));
   $('#p-cards').addEventListener('click', () => printWith(cards()));
 
   paint();
