@@ -233,6 +233,7 @@ export async function renderQr(view, { isStale }) {
       : prev === 'cards' ? small(cards())
       : poster(s, packs, qrSrc(), link(), ship);
     loadStats();
+    preparePrint();
   }, 200);
 
   $('#q-name').addEventListener('input', (e) => { s.name = e.target.value.trim(); paint(); });
@@ -254,48 +255,54 @@ export async function renderQr(view, { isStale }) {
     try { await navigator.clipboard.writeText(link()); toast('Enlace copiado.'); } catch { toast('No se ha podido copiar.', true); }
   });
 
-  // Impresión: se monta lo que se va a imprimir fuera del panel y se imprime solo eso
-  // A3: se carga una hoja de estilo que cambia el papel a A3 y amplía el cartel (la CSP del panel no permite estilos en línea)
-  function printWith(html, a3 = false) {
-    document.getElementById('print-root')?.remove();
-    document.getElementById('print-a3')?.remove();
-    const root = document.createElement('div');
+  // Impresión. El móvil (iPhone y también Chrome en Android) ignora window.print() si no se llama en el mismo
+  // toque del botón: no se puede esperar a que carguen el QR, el logo o la hoja A3, o parece que el botón no hace nada.
+  // Por eso todo se deja preparado de antemano y el clic solo elige qué se imprime y llama a print() al instante:
+  //  - #print-root (oculto en pantalla) contiene ya el cartel, la lista y las tarjetas con sus imágenes cargadas;
+  //  - print-a3.css se descarga al abrir la vista desactivado (media="not all") y el clic solo lo activa
+  //    (la CSP del panel no permite estilos en línea).
+  // #print-root no se quita al terminar: el diálogo del sistema o las preferencias de la impresora vuelven a pedir
+  // el contenido después de cerrar el de Chrome y saldría en blanco. En pantalla está oculto.
+  let a3css = document.getElementById('print-a3');
+  if (!a3css) {
+    a3css = Object.assign(document.createElement('link'), { id: 'print-a3', rel: 'stylesheet', href: '/admin/css/print-a3.css', media: 'not all' });
+    document.head.appendChild(a3css);
+  }
+  let printKey = '';
+  function preparePrint() {
+    const key = JSON.stringify([s, link()]);
+    let root = document.getElementById('print-root');
+    if (root && key === printKey) return root;
+    printKey = key;
+    root?.remove();
+    root = document.createElement('div');
     root.id = 'print-root';
-    root.innerHTML = html;
+    root.innerHTML = `<div data-print="poster" hidden>${poster(s, packs, qrSrc(), link(), ship)}</div>`
+      + `<div data-print="sheet" hidden>${sheet(s, packs, qrSrc(), link())}</div>`
+      + `<div data-print="cards" hidden>${cards()}</div>`;
     document.body.appendChild(root);
-    let css = null;
-    if (a3) {
-      css = Object.assign(document.createElement('link'), { id: 'print-a3', rel: 'stylesheet', href: '/admin/css/print-a3.css' });
-      document.head.appendChild(css);
-    }
-    const imgs = [...root.querySelectorAll('img')];
-    const waits = imgs.filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = r; i.onerror = r; }));
-    if (css) waits.push(new Promise((r) => { css.onload = r; css.onerror = r; }));
-    const go = () => {
-      // No se quita al terminar: el diálogo del sistema o las preferencias de la impresora (y el iPhone) vuelven a
-      // pedir el contenido después de cerrar el de Chrome y saldría en blanco. Se sustituye en la siguiente impresión
-      // y en pantalla está oculto.
-      // Si la impresora añade encabezado, que muestre la web pública y no la dirección del panel.
-      const [url, title] = [location.href, document.title];
-      history.replaceState(history.state, '', '/');
-      document.title = 'RALLYBOX';
-      window.addEventListener('afterprint', () => { history.replaceState(history.state, '', url); document.title = title; }, { once: true });
-      window.print();
-    };
-    // Si ya está todo cargado se imprime en el mismo clic: el móvil (sobre todo el iPhone) ignora window.print()
-    // si llega tarde, después de esperar a las imágenes, y parecía que el botón no hacía nada.
-    if (!waits.length) go();
-    else Promise.all(waits).then(go);
+    return root;
+  }
+  function printWith(kind, a3 = false) {
+    const root = preparePrint();
+    root.querySelectorAll('[data-print]').forEach((el) => { el.hidden = el.dataset.print !== kind; });
+    a3css.media = a3 ? 'all' : 'not all';
+    // Si la impresora añade encabezado, que muestre la web pública y no la dirección del panel.
+    const [url, title] = [location.href, document.title];
+    history.replaceState(history.state, '', '/');
+    document.title = 'RALLYBOX';
+    window.addEventListener('afterprint', () => { history.replaceState(history.state, '', url); document.title = title; }, { once: true });
+    window.print();
   }
   const cards = () => `<div class="grid h-[297mm] w-[210mm] grid-cols-2 grid-rows-4 gap-[4mm] bg-white p-[8mm]">${Array.from({ length: 8 }, () => card(s, qrSrc())).join('')}</div>`;
-  $('#p-poster').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship)));
-  $('#p-poster-a3').addEventListener('click', () => printWith(poster(s, packs, qrSrc(), link(), ship), true));
+  $('#p-poster').addEventListener('click', () => printWith('poster'));
+  $('#p-poster-a3').addEventListener('click', () => printWith('poster', true));
   view.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => {
     prev = b.dataset.prev; paintTabs(); $('#q-sheet-note').hidden = prev !== 'sheet'; paint();
   }));
   paintTabs();
-  $('#p-sheet').addEventListener('click', () => printWith(sheet(s, packs, qrSrc(), link()), true));
-  $('#p-cards').addEventListener('click', () => printWith(cards()));
+  $('#p-sheet').addEventListener('click', () => printWith('sheet', true));
+  $('#p-cards').addEventListener('click', () => printWith('cards'));
 
   paint();
 }
