@@ -58,7 +58,7 @@ export const INTENCIONES = [
   {
     id: 'funciona', frases: ['como funciona', 'como va esto', 'como va la suscripcion', 'funcionamiento', 'como se pide', 'como pido', 'como compro', 'como me suscribo', 'como contrato', 'quiero suscribirme', 'quiero contratar'],
     palabras: ['funciona', 'suscribirme', 'contratar', 'comprar'],
-    r: (D) => ({ text: `Es muy fácil:\n1. Eliges tu pack (START, PLAYER o PRO) y cada cuánto lo quieres: ${freqTxt(D)}.\n2. Eliges cómo recibirlo (casa, Correos/CityPaq o tu club Interpàdel) y pagas de forma segura con Stripe.\n3. Te llega la primera caja y las siguientes después de cada cobro. Sin permanencia: puedes pausar o cancelar cuando quieras (como mínimo 3 días antes del siguiente cobro).`, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] }),
+    r: (D) => ({ text: `Es muy fácil:\n1. Eliges tu pack (START, PLAYER o PRO) y cada cuánto lo quieres: ${freqTxt(D)}.\n2. Eliges cómo recibirlo (casa, Correos/CityPaq o tu club colaborador) y pagas de forma segura con Stripe.\n3. Te llega la primera caja y las siguientes después de cada cobro. Sin permanencia: puedes pausar o cancelar cuando quieras (como mínimo 3 días antes del siguiente cobro).`, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] }),
   },
   {
     id: 'contenido', frases: ['que incluye', 'que trae', 'que lleva', 'que tiene', 'que viene', 'que contiene', 'que hay en', 'diferencia entre', 'diferencias entre', 'que diferencia', 'cada pack', 'los packs', 'los planes'],
@@ -73,9 +73,9 @@ export const INTENCIONES = [
     palabras: ['precio', 'precios', 'cuesta', 'cuestan', 'coste', 'tarifa', 'tarifas', 'barato', 'caro', 'euros'],
     packAware: true, menos: ['envio', 'envios', 'portes', 'transporte', 'iva', 'impuestos'],
     r: (D, ctx) => {
-      if (!ctx.pack) return { text: `Precio por caja, IVA incluido:\n• ${D.packs.map((p) => `${p.short}: ${eur(p.price)}`).join('\n• ')}\nEs el mismo precio si lo recibes cada mes, cada 2 o cada 3 meses. El envío se suma aparte: ${eur(D.ship.home)} a domicilio, ${eur(D.ship.office)} a Correos/CityPaq o gratis en tu club Interpàdel.`, packs: true, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?'] };
+      if (!ctx.pack) return { text: `Precio por caja, IVA incluido:\n• ${D.packs.map((p) => `${p.short}: ${eur(p.price)}`).join('\n• ')}\nEs el mismo precio si lo recibes cada mes, cada 2 o cada 3 meses. El envío se suma aparte: ${eur(D.ship.home)} a domicilio, ${eur(D.ship.office)} a Correos/CityPaq o gratis en tu club colaborador.`, packs: true, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?'] };
       const p = ctx.pack, d = ctx.delivery;
-      const total = d ? ` Con ${d === 'club' ? 'recogida gratis en tu club' : d === 'home' ? `envío a domicilio (${eur(D.ship.home)})` : `envío a Correos/CityPaq (${eur(D.ship.office)})`} serían **${eur(p.price + (d === 'club' ? 0 : D.ship[d]))}** por caja.` : ` El envío va aparte: ${eur(D.ship.home)} a domicilio, ${eur(D.ship.office)} a Correos/CityPaq o gratis en tu club Interpàdel.`;
+      const total = d ? ` Con ${d === 'club' ? 'recogida gratis en tu club' : d === 'home' ? `envío a domicilio (${eur(D.ship.home)})` : `envío a Correos/CityPaq (${eur(D.ship.office)})`} serían **${eur(p.price + (d === 'club' ? 0 : D.ship[d]))}** por caja.` : ` El envío va aparte: ${eur(D.ship.home)} a domicilio, ${eur(D.ship.office)} a Correos/CityPaq o gratis en tu club colaborador.`;
       return { text: `El **${p.short}** cuesta **${eur(p.price)}** por caja, IVA incluido (${p.cans} ${p.cans > 1 ? 'botes' : 'bote'} de 3 pelotas y ${p.grips} overgrips).${total}`, pack: p.id };
     },
   },
@@ -87,7 +87,7 @@ export const INTENCIONES = [
   {
     id: 'envio_coste', frases: ['llega a casa', 'recibir en casa', 'recibirlo en casa', 'enviar a casa', 'enviais a casa', 'gastos de envio', 'coste de envio', 'coste del envio', 'precio del envio', 'cuesta el envio', 'cuanto cuesta enviar', 'envio gratis', 'envio incluido'],
     palabras: ['envio', 'envios', 'portes', 'transporte', '~enviais', '~mandais', '~domicilio', '~casa'],
-    r: (D) => ({ text: `El envío depende de cómo recibas la caja (por caja, IVA incluido):\n• A domicilio: ${eur(D.ship.home)}\n• Oficina de Correos o CityPaq: ${eur(D.ship.office)}\n• Recogida en tu club Interpàdel (${lista(D.clubs.map((c) => c.short))}): gratis\nSe suma al pack en el pago y se cobra en cada renovación. Enviamos a la España peninsular.` }),
+    r: (D) => ({ text: `El envío depende de cómo recibas la caja (por caja, IVA incluido):\n• A domicilio: ${eur(D.ship.home)}\n• Oficina de Correos o CityPaq: ${eur(D.ship.office)}\n• Recogida en tu club (${lista(D.clubs.map((c) => c.short))}): gratis\nSe suma al pack en el pago y se cobra en cada renovación. Enviamos a la España peninsular.` }),
   },
   {
     id: 'envio_plazo', frases: ['cuanto tarda', 'cuanto tardais', 'cuando llega', 'cuando me llega', 'cuando envias', 'cuando enviais', 'cuando se envia', 'cuando recibo', 'numero de seguimiento', 'en cuantos dias'],
@@ -101,7 +101,7 @@ export const INTENCIONES = [
   },
   {
     id: 'club', frases: ['recoger en el club', 'recogida en club', 'recoger en club', 'en mi club'],
-    palabras: ['club', 'clubs', 'clubes', 'recoger', 'recogida', 'interpadel', 'guissona', 'tarrega', 'golmes'],
+    palabras: ['club', 'clubs', 'clubes', 'recoger', 'recogida', 'interpadel', 'guissona', 'tarrega', 'golmes', 'sio', 'agramunt'],
     r: (D) => ({ text: `Puedes recoger tu caja gratis (sin gastos de envío) en estos clubs:\n• ${D.clubs.map((c) => `${c.name}: ${c.address}`).join('\n• ')}\nEliges el club al pagar.${D.interpadel ? ' Si eres socio de Interpàdel, además tienes un descuento: pregúntame por él.' : ''}` }),
   },
   {

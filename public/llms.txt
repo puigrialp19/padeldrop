@@ -1,6 +1,6 @@
 # RALLYBOX
 
-> RALLYBOX (www.rallybox.es) es una tienda online española de suscripción de pelotas de pádel HEAD y overgrips. Envía packs cada 1, 2 o 3 meses, a elegir, a domicilio, a una oficina de Correos o CityPaq, o para recoger gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés (Lleida). Sin permanencia. Precios con IVA incluido.
+> RALLYBOX (www.rallybox.es) es una tienda online española de suscripción de pelotas de pádel HEAD y overgrips. Envía packs cada 1, 2 o 3 meses, a elegir, a domicilio, a una oficina de Correos o CityPaq, o para recoger gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés y en Sió Pàdel Indoor de Agramunt (Lleida). Sin permanencia. Precios con IVA incluido.
 
 ## Packs (precio por caja, IVA incluido)
 - START: 1 bote de 3 pelotas de pádel HEAD y 2 overgrips, 9,90 €
@@ -11,13 +11,14 @@
 ## Envío por caja (IVA incluido)
 - Envío a domicilio: 2,75 €
 - Oficina de Correos o CityPaq (locker): 2,05 €
-- Recogida en club Interpàdel (Guissona, Tàrrega o Golmés): Gratis
+- Recogida en club (Interpàdel Guissona, Tàrrega o Golmés, o Sió Pàdel Indoor en Agramunt): Gratis
 - Solo España peninsular. Entrega habitual: 2 a 5 días laborables desde el envío, con seguimiento.
 
 ## Clubs de recogida gratis
 - Interpàdel Guissona: Carrer Bonaigua, 14, 25210 Guissona (Lleida)
 - Interpàdel Tàrrega: Av. de la Canaleta, 69B, 25300 Tàrrega (Lleida)
 - Interpàdel Golmés: Carrer Barcelona, 3, 25241 Golmés (Lleida)
+- Sió Pàdel Indoor: Carrer del Treball, 2-4, 25310 Agramunt (Lleida)
 
 ## Cómo se contrata y se gestiona
 - Se elige el pack, la frecuencia y la entrega en https://www.rallybox.es/#planes y se paga con Stripe.

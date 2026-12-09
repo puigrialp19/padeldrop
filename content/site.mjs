@@ -15,12 +15,13 @@ export const PACKS = [
 export const SHIPPING = [
   ['Envío a domicilio', `${eur(PRICING.shipping.home)} €`],
   ['Oficina de Correos o CityPaq (locker)', `${eur(PRICING.shipping.office)} €`],
-  ['Recogida en club Interpàdel (Guissona, Tàrrega o Golmés)', 'Gratis'],
+  ['Recogida en club (Interpàdel Guissona, Tàrrega o Golmés, o Sió Pàdel Indoor en Agramunt)', 'Gratis'],
 ];
 export const CLUBS = [
   ['Interpàdel Guissona', 'Carrer Bonaigua, 14, 25210 Guissona (Lleida)'],
   ['Interpàdel Tàrrega', 'Av. de la Canaleta, 69B, 25300 Tàrrega (Lleida)'],
   ['Interpàdel Golmés', 'Carrer Barcelona, 3, 25241 Golmés (Lleida)'],
+  ['Sió Pàdel Indoor', 'Carrer del Treball, 2-4, 25310 Agramunt (Lleida)'],
 ];
 // Envíos (texto "2,75") y precio mínimo, para los textos del blog y de la página de suscripción
 export const SHIP = { home: eur(PRICING.shipping.home), office: eur(PRICING.shipping.office) };

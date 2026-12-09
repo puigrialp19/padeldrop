@@ -44,7 +44,7 @@ const setSeen = (id) => { try { if (id > getSeen()) localStorage.setItem(SEEN, S
 
 function refLabel(ref) {
   if (!ref) return '';
-  const CLUBS = { guissona: 'Guissona', tarrega: 'Tàrrega', golmes: 'Golmés' };
+  const CLUBS = { guissona: 'Guissona', tarrega: 'Tàrrega', golmes: 'Golmés', sio: 'Sió Pàdel' };
   if (ref.startsWith('club-')) return `Club ${CLUBS[ref.slice(5)] || ref.slice(5).replace(/-/g, ' ')}`;
   if (ref === 'compartir') return 'Enlace compartido';
   return sourceLabel(ref);

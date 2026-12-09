@@ -134,7 +134,7 @@ export const posts = [
 <li><strong>PLAYER</strong>: 2 botes y 3 overgrips por ${P.player} €.</li>
 <li><strong>PRO</strong>: 3 botes y 3 overgrips por ${P.pro} €.</li>
 </ul>
-<p>Los precios incluyen el IVA. El envío es aparte: ${SHIP.home} € a domicilio, ${SHIP.office} € a Correos o CityPaq y gratis en los clubs Interpàdel. No hay permanencia. Si juegas mucho, compara también con lo que gastas hoy en botes sueltos. Puedes ${CTA_PACKS} o leer <a href="/suscripcion-bolas-padel">cómo funciona la suscripción</a>.</p>
+<p>Los precios incluyen el IVA. El envío es aparte: ${SHIP.home} € a domicilio, ${SHIP.office} € a Correos o CityPaq y gratis en los clubs colaboradores (Interpàdel y Sió Pàdel). No hay permanencia. Si juegas mucho, compara también con lo que gastas hoy en botes sueltos. Puedes ${CTA_PACKS} o leer <a href="/suscripcion-bolas-padel">cómo funciona la suscripción</a>.</p>
 `,
   faq: [
     ['¿Cuántas pelotas trae un bote de pádel?', 'Lo habitual es 3 pelotas por bote. Los botes de RALLYBOX traen 3 pelotas.'],
@@ -177,7 +177,7 @@ export const posts = [
 </ul>
 
 <h2>Cómo lo hacemos en RALLYBOX</h2>
-<p>Los packs van de ${FROM} € a ${TO} € por caja, IVA incluido, y traen botes de 3 pelotas y overgrips. Puedes recibirlos cada 1, 2 o 3 meses al mismo precio por caja; el envío cuesta ${SHIP.home} € a domicilio, ${SHIP.office} € a Correos o CityPaq y es gratis en los clubs Interpàdel. No hay permanencia y se cancela desde «Mi cuenta». Puedes ${CTA_PACKS}.</p>
+<p>Los packs van de ${FROM} € a ${TO} € por caja, IVA incluido, y traen botes de 3 pelotas y overgrips. Puedes recibirlos cada 1, 2 o 3 meses al mismo precio por caja; el envío cuesta ${SHIP.home} € a domicilio, ${SHIP.office} € a Correos o CityPaq y es gratis en los clubs colaboradores (Interpàdel y Sió Pàdel). No hay permanencia y se cancela desde «Mi cuenta». Puedes ${CTA_PACKS}.</p>
 `,
 },
 {

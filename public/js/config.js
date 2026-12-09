@@ -5,7 +5,7 @@ var CONFIG={
   /* Envío a oficina de Correos o CityPaq (€ por caja). Los enlaces de pago están en js/links.js (los crea "npm run stripe:setup"). */
   officeShipping:2.05,
   /* Clubs donde se puede recoger gratis (tienen que coincidir con server/services/clubs.js). */
-  pickupClubs:["Interpàdel Guissona","Interpàdel Tàrrega","Interpàdel Golmés"],
+  pickupClubs:["Interpàdel Guissona","Interpàdel Tàrrega","Interpàdel Golmés","Sió Pàdel Indoor"],
   interpadel:{enabled:true,subDiscount:"10 % en el pack del primer cobro",productDiscount:"",codes:["INTERPADEL-GUISSONA-TARREGA-GOLMES-3"],conditions:"Descuento del 10 % sobre el precio del pack en el primer cobro, para nuevos suscriptores socios de Interpàdel. No se aplica a los gastos de envío ni se acumula con otros descuentos. Introduce el código al pagar."},
   portalUrl:"https://billing.stripe.com/p/login/7sY28t0Ja8Ca88jgRgeZ200",
   /* Envío a domicilio (€/mes). Lo actualiza "npm run stripe:setup" junto con los enlaces. */
@@ -18,7 +18,7 @@ var CONFIG={
   waText:{cliente:"Hola RALLYBOX, tengo una pregunta sobre las suscripciones.",club:"Hola RALLYBOX, escribo desde un club de pádel y me interesa colaborar con vosotros."},
   /* Clubs colaboradores (iguales que PARTNER_CLUBS en server/services/clubs.js). URL del QR: rallybox.es/clubes/<clave>.
      El código solo identifica de qué club viene la suscripción: NO aplica descuentos ni cambia precios. */
-  clubs:{guissona:{name:"Interpàdel Guissona",code:"RALLYBOX-GUISSONA",pickup:true},tarrega:{name:"Interpàdel Tàrrega",code:"RALLYBOX-TARREGA",pickup:true},golmes:{name:"Interpàdel Golmés",code:"RALLYBOX-GOLMES",pickup:true}}
+  clubs:{guissona:{name:"Interpàdel Guissona",code:"RALLYBOX-GUISSONA",pickup:true},tarrega:{name:"Interpàdel Tàrrega",code:"RALLYBOX-TARREGA",pickup:true},golmes:{name:"Interpàdel Golmés",code:"RALLYBOX-GOLMES",pickup:true},sio:{name:"Sió Pàdel Indoor",code:"RALLYBOX-SIO",pickup:true}}
 };
 var PLANS=[
   {id:"start",name:"RALLYBOX START",short:"Start",tag:"Pack básico",who:"Sencillo y accesible. Ideal para 1 partido a la semana.",grips:2,cans:1,price:9.9,eq:"Lo justo para llegar a punto a tu partido semanal. IVA incluido."},

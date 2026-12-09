@@ -40,10 +40,10 @@ const MAIL = 'rallyboox@gmail.com';
 const ROWS = 13;
 
 // Clubs con recogida gratis (los mismos que en public/js/config.js y server/services/clubs.js)
-const PICKUP = /interp[aà]del (guissona|t[aà]rrega|golm[eé]s)/i;
+const PICKUP = /interp[aà]del (guissona|t[aà]rrega|golm[eé]s)|si[oó] p[aà]del/i;
 
 // Clubs que se ofrecen en el campo «Club o lugar»: los de recogida más los que se hayan escrito en este dispositivo
-const BASE_CLUBS = ['Interpàdel Guissona', 'Interpàdel Tàrrega', 'Interpàdel Golmés'];
+const BASE_CLUBS = ['Interpàdel Guissona', 'Interpàdel Tàrrega', 'Interpàdel Golmés', 'Sió Pàdel Indoor'];
 const CLUBS_KEY = 'rb-qr-clubs';
 function savedClubs() {
   let mine = [];

@@ -2,7 +2,7 @@
 //   - 3 packs (START/PLAYER/PRO) + envío a domicilio y a oficina, con sus precios (IVA incluido)
 //   - cupón y código de socio de Interpàdel (10 % sobre el pack en el primer cobro, solo clientes nuevos; no descuenta el envío)
 //   - 3 enlaces a domicilio (pack + envío 2,75 €) y 3 a oficina de Correos o CityPaq (pack + envío 2,05 €)
-//   - 3 enlaces de recogida gratis en club (solo el pack; el cliente elige Guissona, Tàrrega o Golmés)
+//   - 3 enlaces de recogida gratis en club (solo el pack; el cliente elige Guissona, Tàrrega, Golmés o Sió Pàdel)
 //   - portal de cliente (facturas, tarjeta, datos y cancelación)
 //   - webhook hacia tu web
 // Después actualiza public/js/config.js y te da el SQL para Supabase y las variables para Render.
