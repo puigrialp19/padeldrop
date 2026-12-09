@@ -390,21 +390,33 @@ dialog::backdrop{background:rgba(5,6,4,.66);backdrop-filter:blur(4px)}
 .mb .fine{font-size:13px;color:var(--mut);margin-top:14px}.mb .fine a{color:var(--fg)}
 @media (max-width:460px){.agrid{grid-template-columns:1fr}}
 
-/* ---------- Interpàdel (club colaborador) ---------- */
-.ipg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,70px);align-items:center}
-.ipl{position:relative;background:#fff;border-radius:var(--r-lg);padding:46px 30px 26px;display:grid;place-items:center;border:1px solid var(--line)}
-.ipl img{width:100%;max-width:300px;height:auto}
-.ipl span{position:absolute;top:18px;left:22px;font:700 11px var(--bd);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-.ipg h2{font-size:clamp(40px,5.4vw,72px)}
-.ipg .tx{color:var(--mut);margin:18px 0 22px;max-width:580px}
-.perk{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:12px 16px;font-weight:600;font-size:14.5px;margin-bottom:22px}
-.perk em{background:var(--lime);color:var(--ink);padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px}
-.ipf{display:flex;gap:10px;flex-wrap:wrap}
-.ipf input{flex:1 1 220px;min-width:0;height:54px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:0 22px;font:600 15px var(--bd)}
-.ipf input:focus{outline:none;border-color:var(--ink)}
-.ipm{font-size:14px;margin-top:12px;min-height:22px;font-weight:600}.ipc{font-size:12.5px;color:var(--mut);margin-top:10px;max-width:580px}
+/* ---------- Clubes colaboradores (franja compacta) ---------- */
+.colab{padding:clamp(64px,8vw,104px) 0;border-top:1px solid var(--line)}
+.colh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:20px 60px;align-items:end;margin-bottom:clamp(28px,4vw,44px)}
+.colh .kicker{margin-bottom:16px}
+.colh h2{font-size:clamp(34px,4.2vw,54px)}
+.colh p{color:var(--mut);font-size:clamp(15px,1.3vw,17px);max-width:420px}
+.colg{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.colc{display:flex;align-items:center;gap:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 22px 18px 18px;box-shadow:var(--sh-1);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),border-color .35s}
+.colc:hover{transform:translateY(-3px);box-shadow:var(--sh-2)}
+.colo{flex:none;width:132px;height:96px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;padding:8px;overflow:hidden}
+.colo img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.colo.wide{padding:12px 14px}
+.colt{display:grid;gap:4px;min-width:0}
+.colt b{font:800 24px/1.05 var(--hd);text-transform:uppercase;letter-spacing:.01em;color:var(--fg)}
+.colt span{font-size:14px;color:var(--mut)}
+.colt em{justify-self:start;margin-top:6px;font:700 11px/1 var(--bd);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--ink);background:var(--lime);padding:6px 10px;border-radius:999px}
+.colx{background:var(--paper);border-style:dashed;box-shadow:none;padding:0}
+.colx a{display:flex;align-items:center;gap:20px;padding:18px 22px 18px 18px;width:100%;color:inherit;text-decoration:none;border-radius:inherit}
+.colx a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.colp{flex:none;width:132px;height:96px;border-radius:16px;display:grid;place-items:center;background:var(--ink);color:var(--lime);font:800 46px/1 var(--hd)}
+.colx i{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:700 13px/1 var(--bd);font-style:normal;color:var(--fg)}
+.colx i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease-out)}
+.colx:hover{border-color:var(--ink)}.colx:hover i svg{transform:translateX(4px)}
 .pv{background:var(--lime);color:var(--ink);text-align:center;font-weight:600;font-size:13px;padding:9px 16px}
-@media (max-width:900px){.ipg{grid-template-columns:1fr}}
+@media (max-width:980px){.colg{grid-template-columns:1fr 1fr}.colx{grid-column:1/-1}}
+@media (max-width:760px){.colh{grid-template-columns:1fr}}
+@media (max-width:560px){.colg{grid-template-columns:1fr}.colo,.colp{width:112px;height:82px}.colt b{font-size:22px}}
 
 /* ---------- Puntos de recogida (mapa) ---------- */
 .clubs .shead{margin-bottom:40px}

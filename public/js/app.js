@@ -149,17 +149,6 @@ drawCart();
 function packHash(){var m=/^#pack-(start|player|pro)$/.exec(location.hash);if(!m||!planOf(m[1]))return;history.replaceState(null,"",location.pathname+location.search+"#planes");var s=document.getElementById("planes");if(s)s.scrollIntoView();selectPack(m[1])}
 addEventListener("hashchange",packHash);packHash();
 
-/* ---------- Interpàdel: comprobar el código de socio (el descuento lo aplica Stripe al pagar) ---------- */
-var IP=CONFIG.interpadel;
-document.getElementById("ip1").textContent=IP.subDiscount;
-document.getElementById("ipt").textContent=IP.conditions||"Condiciones de la promoción por definir.";
-function ipShow(){var pv=location.hash==="#preview-interpadel";document.getElementById("interpadel").hidden=!(IP.enabled||pv);document.getElementById("preview-interpadel").hidden=IP.enabled||!pv}
-document.getElementById("ipform").addEventListener("submit",function(e){e.preventDefault();
-  var v=document.getElementById("ipcode").value.trim().toUpperCase(),m=document.getElementById("ipm");
-  if(!IP.codes.length){m.textContent="Las ofertas para socios se publicarán muy pronto."}
-  else if(IP.codes.map(function(c){return c.toUpperCase()}).indexOf(v)>-1){m.textContent="Código válido. Introdúcelo en el campo de código promocional al pagar: "+v}
-  else{m.textContent="Ese código no es válido. Revisa que esté bien escrito."}});
-
 /* ---------- Puntos de recogida: elegir club en la lista o en el mapa; Google Maps solo se carga al pulsar el botón ---------- */
 var mframe=document.getElementById("mframe"),mname=document.getElementById("mname"),gmap=null;
 function pickClub(id){
@@ -179,7 +168,7 @@ var T={condiciones:"Condiciones de contratación",privacidad:"Política de priva
 var CA={"avis-legal":1,privacitat:1,galetes:1,condicions:1};
 var SUB={envios:"envios",devoluciones:"desistimiento",garantia:"garantia"};
 var HOME_TITLE=document.title;
-function route(){ipShow();var h=location.hash,r=h.indexOf("#/")===0?h.slice(2):"",on=!!T[r],m=document.getElementById("top");
+function route(){var h=location.hash,r=h.indexOf("#/")===0?h.slice(2):"",on=!!T[r],m=document.getElementById("top");
 document.getElementById("legal").hidden=!on;m.hidden=on;document.documentElement.classList.toggle("no-hero",on);
 var rr=SUB[r]?"condiciones":r;document.querySelectorAll("[data-r]").forEach(function(a){a.hidden=a.dataset.r!==rr});
 document.title=on?T[r]+" · RALLYBOX":HOME_TITLE;document.documentElement.lang=CA[r]?"ca":"es";
