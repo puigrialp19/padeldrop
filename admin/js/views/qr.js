@@ -22,22 +22,28 @@ const L = {
   es: {
     kicker: 'Lista de inscripción', club: 'Club', title: 'Apúntate y recoge tus pelotas HEAD y grips en el club',
     sub: (pick) => ['Escribe tus datos y marca el pack y cada cuánto lo quieres', 'Te contactaremos para confirmar tu pedido', pick && 'Recogida gratis en el club', 'Sin permanencia'].filter(Boolean).join(' · '),
-    per: '/caja', iva: 'IVA incluido', content: (c, g) => `${c === 1 ? '1 bote' : `${c} botes`} de pelotas HEAD + ${g} overgrips`,
+    per: '/caja', iva: 'IVA incluido',
+    deal: 'Precio especial solo para inscripciones en esta lista del club',
+    dealSub: (web) => `Si compras desde la web (${web}) se aplican los precios de la web.`, web: 'En la web', content: (c, g) => `${c === 1 ? '1 bote' : `${c} botes`} de pelotas HEAD + ${g} overgrips`,
     cols: ['Nombre y apellidos', 'Teléfono', 'Correo electrónico', 'Pack', 'Cada'], months: 'meses',
-    scan: '¿Prefieres apuntarte desde el móvil?', scan2: 'Escanea el código y elige tu pack en la web.',
+    scan: '¿Prefieres apuntarte desde el móvil?', scan2: 'Escanea el código y elige tu pack en la web, con los precios de la web.',
     privacy: (mail) => `Responsable: RALLYBOX. Usamos estos datos solo para gestionar tu pedido y contactarte sobre él. Al apuntarte aceptas que te contactemos con ese fin. Más información y ejercicio de tus derechos en rallybox.es/#/privacidad o en ${mail}.`,
   },
   ca: {
     kicker: "Llista d'inscripció", club: 'Club', title: 'Apunta-t\'hi i recull les teves pilotes HEAD i grips al club',
     sub: (pick) => ['Escriu les teves dades i marca el pack i cada quant el vols', 'Et contactarem per confirmar la comanda', pick && 'Recollida gratis al club', 'Sense permanència'].filter(Boolean).join(' · '),
-    per: '/caixa', iva: 'IVA inclòs', content: (c, g) => `${c === 1 ? '1 pot' : `${c} pots`} de pilotes HEAD + ${g} overgrips`,
+    per: '/caixa', iva: 'IVA inclòs',
+    deal: 'Preu especial només per a inscripcions en aquesta llista del club',
+    dealSub: (web) => `Si compres des del web (${web}) s'apliquen els preus del web.`, web: 'Al web', content: (c, g) => `${c === 1 ? '1 pot' : `${c} pots`} de pilotes HEAD + ${g} overgrips`,
     cols: ['Nom i cognoms', 'Telèfon', 'Correu electrònic', 'Pack', 'Cada'], months: 'mesos',
-    scan: "Prefereixes apuntar-t'hi des del mòbil?", scan2: 'Escaneja el codi i tria el teu pack al web.',
+    scan: "Prefereixes apuntar-t'hi des del mòbil?", scan2: 'Escaneja el codi i tria el teu pack al web, amb els preus del web.',
     privacy: (mail) => `Responsable: RALLYBOX. Fem servir aquestes dades només per gestionar la teva comanda i contactar-te sobre ella. En apuntar-t'hi acceptes que et contactem amb aquesta finalitat. Més informació i exercici dels teus drets a rallybox.es/#/privacidad o a ${mail}.`,
   },
 };
 const MAIL = 'rallyboox@gmail.com';
-const ROWS = 13;
+const ROWS = 12;
+// Descompte de la llista d'inscripció dels clubs col·laboradors: 1 € menys per caixa que al web (només a la llista impresa).
+const SHEET_DISCOUNT_CENTS = 100;
 
 // Clubs con recogida gratis (los mismos que en public/js/config.js y server/services/clubs.js)
 const PICKUP = /interp[aà]del (guissona|t[aà]rrega|golm[eé]s)|si[oó] p[aà]del|la noguera p[aà]del/i;
@@ -107,10 +113,12 @@ function sheet(s, packs, qr, link) {
     <div class="px-[12mm] pt-[7mm]">
       <h1 class="font-display text-[8.2mm] font-extrabold uppercase leading-[0.95]">${esc(t.title)}</h1>
       <p class="mt-[2.5mm] text-[3.4mm] leading-snug text-neutral-700">${esc(t.sub(pick))}</p>
-      ${ps.length ? `<div class="mt-[5mm] grid grid-cols-3 gap-[4mm]">${ps.map((p) => `
+      ${ps.length ? `<div class="mt-[4mm] rounded-[2mm] bg-black px-[4mm] py-[2mm] text-white [print-color-adjust:exact]"><p class="font-display text-[4.4mm] font-extrabold uppercase leading-tight text-lime">${esc(t.deal)}</p><p class="mt-[0.6mm] text-[2.9mm] leading-snug">${esc(t.dealSub(web))}</p></div>
+      <div class="mt-[3mm] grid grid-cols-3 gap-[4mm]">${ps.map((p) => `
         <div class="rounded-[3mm] border-[0.5mm] border-black px-[4mm] py-[3mm] ${p.slug === 'player' ? 'bg-lime [print-color-adjust:exact]' : ''}">
-          <p class="flex items-baseline justify-between gap-[2mm]"><b class="font-display text-[6.5mm] font-extrabold uppercase leading-none">${esc(p.slug.toUpperCase())}</b><b class="font-display text-[6mm] font-extrabold leading-none whitespace-nowrap">${eur(p.priceCents)}<small class="text-[3mm] font-semibold">${t.per}</small></b></p>
+          <p class="flex items-baseline justify-between gap-[2mm]"><b class="font-display text-[6.5mm] font-extrabold uppercase leading-none">${esc(p.slug.toUpperCase())}</b><b class="font-display text-[6mm] font-extrabold leading-none whitespace-nowrap">${eur(p.priceCents - SHEET_DISCOUNT_CENTS)}<small class="text-[3mm] font-semibold">${t.per}</small></b></p>
           <p class="mt-[1.5mm] text-[3mm] leading-tight">${esc(t.content(p.cans, p.grips))}</p>
+          <p class="mt-[1mm] text-[2.6mm] leading-tight text-neutral-600">${esc(t.web)}: <s>${eur(p.priceCents)}${t.per}</s></p>
         </div>`).join('')}</div>
       <p class="mt-[1.5mm] text-right text-[2.6mm] text-neutral-600">${t.iva}</p>` : ''}
     </div>
@@ -121,7 +129,7 @@ function sheet(s, packs, qr, link) {
           <tr><th></th><th></th><th></th><th></th>
             <th class="px-[1mm] pt-[1.2mm]"><span class="grid grid-cols-3 text-center text-[2.2mm] font-bold"><span>START</span><span>PLAYER</span><span>PRO</span></span></th>
             <th class="px-[1mm] pt-[1.2mm]"><span class="grid grid-cols-3 text-center text-[2.6mm] font-bold"><span>1</span><span>2</span><span>3</span></span></th></tr></thead>
-        <tbody>${Array.from({ length: ROWS }, (_, i) => `<tr class="h-[10.6mm] border-b-[0.3mm] border-neutral-400">
+        <tbody>${Array.from({ length: ROWS }, (_, i) => `<tr class="h-[9.4mm] border-b-[0.3mm] border-neutral-400">
           <td class="px-[2mm] text-[3mm] font-bold text-neutral-500">${i + 1}</td><td></td><td></td><td></td>
           <td class="px-[1mm]"><span class="grid grid-cols-3 justify-items-center">${box}${box}${box}</span></td>
           <td class="px-[1mm]"><span class="grid grid-cols-3 justify-items-center">${box}${box}${box}</span></td></tr>`).join('')}</tbody>
