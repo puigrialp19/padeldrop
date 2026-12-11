@@ -35,7 +35,7 @@ var clubSlug=clubOfRef(REF);
 /* Si se llega desde un QR de club con ?codigo=XXX, el código promocional se aplica solo en la página de pago de Stripe */
 var PROMO=(QS.get("codigo")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,40);
 /* Entrega propuesta: desde un QR o enlace de un club con recogida, la recogida en club. */
-var deliv=CLUB&&(/^qr-(interpadel|sio)/.test(REF)||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
+var deliv=CLUB&&(/^qr-(interpadel|sio|noguera)/.test(REF)||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
 function payUrl(id){var u=linksOf(dlvOf(deliv).id,freq);return u&&u[id]}
 function checkoutLink(id){
   var u=payUrl(id),p=[];

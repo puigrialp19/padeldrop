@@ -101,7 +101,7 @@ export const INTENCIONES = [
   },
   {
     id: 'club', frases: ['recoger en el club', 'recogida en club', 'recoger en club', 'en mi club'],
-    palabras: ['club', 'clubs', 'clubes', 'recoger', 'recogida', 'interpadel', 'guissona', 'tarrega', 'golmes', 'sio', 'agramunt'],
+    palabras: ['club', 'clubs', 'clubes', 'recoger', 'recogida', 'interpadel', 'guissona', 'tarrega', 'golmes', 'sio', 'agramunt', 'noguera', 'balaguer'],
     r: (D) => ({ text: `Puedes recoger tu caja gratis (sin gastos de envío) en estos clubs:\n• ${D.clubs.map((c) => `${c.name}: ${c.address}`).join('\n• ')}\nEliges el club al pagar.${D.interpadel ? ' Si eres socio de Interpàdel, además tienes un descuento: pregúntame por él.' : ''}` }),
   },
   {

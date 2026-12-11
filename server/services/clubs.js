@@ -5,6 +5,7 @@ export const PICKUP_CLUBS = {
   tarrega: 'Interpàdel Tàrrega',
   golmes: 'Interpàdel Golmés',
   sio: 'Sió Pàdel Indoor',
+  noguera: 'La Noguera Pàdel Indoor',
 };
 
 // Clubs colaboradores: cada uno tiene una URL propia (rallybox.es/clubes/<slug>, la que lleva su QR) y un código
@@ -16,6 +17,7 @@ export const PARTNER_CLUBS = {
   tarrega: { name: 'Interpàdel Tàrrega', code: 'RALLYBOX-TARREGA', pickup: 'tarrega' },
   golmes: { name: 'Interpàdel Golmés', code: 'RALLYBOX-GOLMES', pickup: 'golmes' },
   sio: { name: 'Sió Pàdel Indoor', code: 'RALLYBOX-SIO', pickup: 'sio' },
+  noguera: { name: 'La Noguera Pàdel Indoor', code: 'RALLYBOX-NOGUERA', pickup: 'noguera' },
 };
 
 /** Referencia de origen que viaja hasta Stripe (client_reference_id) y vuelve en el webhook: "club-guissona". */

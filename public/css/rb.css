@@ -402,6 +402,8 @@ dialog::backdrop{background:rgba(5,6,4,.66);backdrop-filter:blur(4px)}
 .colo{flex:none;width:132px;height:96px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;padding:8px;overflow:hidden}
 .colo img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
 .colo.wide{padding:12px 14px}
+.colo.dark{background:#000;border-color:#000;padding:4px}
+.colg .colx{grid-column:1/-1}
 .colt{display:grid;gap:4px;min-width:0}
 .colt b{font:800 24px/1.05 var(--hd);text-transform:uppercase;letter-spacing:.01em;color:var(--fg)}
 .colt span{font-size:14px;color:var(--mut)}
