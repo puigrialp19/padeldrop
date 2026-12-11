@@ -1,6 +1,6 @@
 # Stripe de RALLYBOX (MODO REAL)
 
-Cuenta: acct_1USXZLRq7KJQz9G9 · generado 2026-12-09 con server/scripts/stripe-setup.js
+Cuenta: acct_1USXZLRq7KJQz9G9 · generado 2026-12-11 con server/scripts/stripe-setup.js
 
 | Pack | Price ID | Enlace de pago |
 |---|---|---|
@@ -12,9 +12,9 @@ Cuenta: acct_1USXZLRq7KJQz9G9 · generado 2026-12-09 con server/scripts/stripe-s
 | RALLYBOX START · oficina de Correos o CityPaq | price_1UjH9CRq7KJQz9G9NIVxJEGG | https://buy.stripe.com/6oU6oJ4Zq19I0FRdF4eZ21q |
 | RALLYBOX PLAYER · oficina de Correos o CityPaq | price_1UjH9ERq7KJQz9G97m1zblVG | https://buy.stripe.com/cNi8wR3Vmf0yewH6cCeZ21t |
 | RALLYBOX PRO · oficina de Correos o CityPaq | price_1UjH9GRq7KJQz9G9a1OSGpM2 | https://buy.stripe.com/cNi7sN9fG05E74ffNceZ21w |
-| RALLYBOX START · recogida en club (sin envío) | price_1UjH9CRq7KJQz9G9NIVxJEGG | https://buy.stripe.com/dRm9AVcrScSqgEPasSeZ21Q |
-| RALLYBOX PLAYER · recogida en club (sin envío) | price_1UjH9ERq7KJQz9G97m1zblVG | https://buy.stripe.com/4gM9AV0Ja05EdsDdF4eZ21R |
-| RALLYBOX PRO · recogida en club (sin envío) | price_1UjH9GRq7KJQz9G9a1OSGpM2 | https://buy.stripe.com/bJe14p1NedWudsDeJ8eZ21S |
+| RALLYBOX START · recogida en club (sin envío) | price_1UjH9CRq7KJQz9G9NIVxJEGG | https://buy.stripe.com/28EfZjdvW19I4W7dF4eZ21Z |
+| RALLYBOX PLAYER · recogida en club (sin envío) | price_1UjH9ERq7KJQz9G97m1zblVG | https://buy.stripe.com/fZu3cxbnO9GefAL8kKeZ220 |
+| RALLYBOX PRO · recogida en club (sin envío) | price_1UjH9GRq7KJQz9G9a1OSGpM2 | https://buy.stripe.com/4gMaEZ77ybOmdsDcB0eZ221 |
 
 Cada 2 y 3 meses (mismo precio por caja): todos los enlaces están en public/js/links.js.
 
