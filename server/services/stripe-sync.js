@@ -27,6 +27,13 @@ export async function initOrderExtras() {
   await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS packlink_sent_at timestamptz`;
   // Origen de la suscripción (client_reference_id del enlace de pago: "club-guissona", "qr-..."): solo para medir.
   await sql`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS ref_source text NOT NULL DEFAULT ''`;
+  // Origen del alta: web (Stripe) | club_list (lista de inscripción impresa de un club colaborador, con 1 € menos por caja).
+  // payment_method: cómo se cobró un pedido entrado a mano (efectivo, bizum, transferencia, tarjeta); vacío = Stripe.
+  await sql`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'web'`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'web'`;
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT ''`;
+  // true = suscripción dada de alta a mano en el panel (no existe en Stripe): solo a estas se les generan pedidos desde el panel.
+  await sql`ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS manual boolean NOT NULL DEFAULT false`;
 }
 
 // metadata.entrega de los enlaces de pago (stripe-setup.js) -> valor guardado en orders.delivery
@@ -172,7 +179,7 @@ async function createOrderFromInvoice(stripe, inv) {
 
   const userId = await upsertCustomer(stripe, idOf(inv.customer), inv.customer_shipping);
   const [u] = await sql`SELECT * FROM users WHERE id = ${userId}`;
-  const [local] = subId ? await sql`SELECT id, pickup_club, pickup_office FROM subscriptions WHERE stripe_subscription_id = ${subId}` : [];
+  const [local] = subId ? await sql`SELECT id, pickup_club, pickup_office, source FROM subscriptions WHERE stripe_subscription_id = ${subId}` : [];
   const entrega = (inv.parent?.subscription_details?.metadata || inv.subscription_details?.metadata || {}).entrega;
   const ship = inv.customer_shipping?.address ? inv.customer_shipping : {};
   const addr = ship.address || {};
@@ -200,6 +207,7 @@ async function createOrderFromInvoice(stripe, inv) {
     delivery: DELIVERY[entrega] || (local?.pickup_club ? 'club' : 'home'),
     paid_at: paidAt,
     stripe_invoice_id: inv.id,
+    source: local?.source === 'club_list' ? 'club_list' : 'web', // si la suscripción se marcó como de lista de club
   };
   const [created] = await sql`INSERT INTO orders ${sql(order)} ON CONFLICT (stripe_invoice_id) DO NOTHING RETURNING id`;
   if (created) {

@@ -7,5 +7,6 @@
     { "slug": "player", "name": "RALLYBOX PLAYER", "short": "PLAYER", "cans": 2, "grips": 3, "cents": 1490 },
     { "slug": "pro", "name": "RALLYBOX PRO", "short": "PRO", "cans": 3, "grips": 3, "cents": 1890 }
   ],
-  "shipping": { "home": 275, "office": 205, "club": 0 }
+  "shipping": { "home": 275, "office": 205, "club": 0 },
+  "clubListDiscountCents": 100
 }

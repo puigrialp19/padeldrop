@@ -4,6 +4,7 @@ import { MONTH_RE, TZ, currentMonth } from '../services/metrics.js';
 import { toCsv } from '../services/csv.js';
 import { packlinkCsv, sendToPacklink } from '../services/packlink.js';
 import { config } from '../config.js';
+import { createOrder, generateManualOrders, InputError, SOURCES, isPlaceholderEmail } from '../services/manual.js';
 
 export const ordersRouter = Router();
 
@@ -19,11 +20,13 @@ function filters(query) {
   const month = MONTH_RE.test(query.month) ? query.month : currentMonth();
   const status = STATUSES.includes(query.status) ? query.status : '';
   const pack = String(query.pack || '').slice(0, 20);
+  const source = SOURCES.includes(query.source) ? query.source : '';
   const q = String(query.q || '').trim().slice(0, 100).replace(/[%_\\]/g, '');
   const like = `%${q}%`;
   const where = sql`o.period = ${month}
     ${status ? sql`AND o.status = ${status}` : sql``}
     ${pack ? sql`AND p.slug = ${pack}` : sql``}
+    ${source ? sql`AND o.source = ${source}` : sql``}
     ${q ? sql`AND (o.ship_name ILIKE ${like} OR u.email ILIKE ${like} OR o.ship_city ILIKE ${like}
                OR o.ship_postal_code ILIKE ${like} OR o.tracking_number ILIKE ${like} OR o.pickup_club ILIKE ${like} OR o.pickup_office ILIKE ${like})` : sql``}`;
   return { month, status, where };
@@ -31,7 +34,7 @@ function filters(query) {
 
 const select = () => sql`
   SELECT o.id, o.user_id, o.period, o.amount_cents, o.shipping_cents, o.status, o.carrier, o.tracking_number,
-         o.ship_name, o.ship_phone, o.ship_street, o.ship_number, o.ship_floor_door, o.ship_postal_code, o.ship_city, o.ship_province, o.ship_country, o.pickup_club, o.delivery, o.pickup_office, o.refunded_cents, o.refunded_at, o.packlink_ref, o.packlink_error, o.packlink_sent_at,
+         o.ship_name, o.ship_phone, o.ship_street, o.ship_number, o.ship_floor_door, o.ship_postal_code, o.ship_city, o.ship_province, o.ship_country, o.pickup_club, o.delivery, o.pickup_office, o.refunded_cents, o.refunded_at, o.packlink_ref, o.packlink_error, o.packlink_sent_at, o.source, o.payment_method, (o.stripe_invoice_id IS NULL) AS manual,
          o.paid_at, o.shipped_at, o.delivered_at, u.email, p.slug AS pack_slug, p.name AS pack_name, p.cans, p.grips,
          coalesce(s.interval_months, 1) AS interval_months
   FROM orders o JOIN users u ON u.id = o.user_id JOIN packs p ON p.id = o.pack_id LEFT JOIN subscriptions s ON s.id = o.subscription_id`;
@@ -43,7 +46,7 @@ ordersRouter.get('/', async (req, res, next) => {
       sql`${select()} WHERE ${f.where}
           ORDER BY CASE o.status WHEN 'pending' THEN 0 WHEN 'shipped' THEN 1 ELSE 2 END, o.paid_at`,
       // Resumen del mes (sin filtros) para las tarjetas y la lista de preparación.
-      sql`SELECT o.status, count(*) AS n, sum(p.cans) AS cans, sum(p.grips) AS grips
+      sql`SELECT o.status, count(*) AS n, sum(p.cans) AS cans, sum(p.grips) AS grips, count(*) FILTER (WHERE o.source = 'club_list') AS club_list
           FROM orders o JOIN packs p ON p.id = o.pack_id WHERE o.period = ${f.month} GROUP BY o.status`,
     ]);
     res.json({ month: f.month, orders, summary: Object.fromEntries(summary.map((s) => [s.status, s])), packlink: Boolean(config.packlink.apiKey) });
@@ -57,6 +60,15 @@ ordersRouter.patch('/:id', async (req, res, next) => {
     const id = Number.parseInt(req.params.id, 10);
     const [order] = Number.isSafeInteger(id) ? await sql`SELECT * FROM orders WHERE id = ${id}` : [];
     if (!order) return res.status(404).json({ error: 'Pedido no encontrado.' });
+
+    // Marcar o desmarcar como pedido de la lista de inscripción de un club (y su suscripción, para las renovaciones)
+    if (SOURCES.includes(req.body?.source)) {
+      await sql`UPDATE orders SET source = ${req.body.source}, updated_at = now() WHERE id = ${id}`;
+      if (order.subscription_id) await sql`UPDATE subscriptions SET source = ${req.body.source}, updated_at = now() WHERE id = ${order.subscription_id}`;
+      await audit(req, 'set_order_source', 'order', id, { source: req.body.source });
+      const [updated] = await sql`${select()} WHERE o.id = ${id}`;
+      return res.json({ order: updated });
+    }
 
     // Marcar a mano como reembolsado (entero) o deshacerlo: deja de contar (o vuelve a contar) como ingreso.
     if (typeof req.body?.refunded === 'boolean') {
@@ -87,6 +99,31 @@ ordersRouter.patch('/:id', async (req, res, next) => {
     const [updated] = await sql`${select()} WHERE o.id = ${id}`;
     res.json({ order: updated });
   } catch (err) {
+    next(err);
+  }
+});
+
+// Pedido entrado a mano (lista del club, pago en efectivo, Bizum...).
+ordersRouter.post('/', async (req, res, next) => {
+  try {
+    const { id } = await createOrder(req.body || {});
+    await audit(req, 'create_order', 'order', id, { source: req.body?.source || '', user: req.body?.user_id });
+    const [order] = await sql`${select()} WHERE o.id = ${id}`;
+    res.status(201).json({ order });
+  } catch (err) {
+    if (err instanceof InputError) return res.status(400).json({ error: err.message });
+    next(err);
+  }
+});
+
+// Crea de golpe los pedidos del mes de las suscripciones entradas a mano que toquen ese mes.
+ordersRouter.post('/generate', async (req, res, next) => {
+  try {
+    const r = await generateManualOrders(req.body?.month, req.body?.payment_method);
+    await audit(req, 'generate_manual_orders', 'order', '', { month: req.body?.month, ...r });
+    res.json(r);
+  } catch (err) {
+    if (err instanceof InputError) return res.status(400).json({ error: err.message });
     next(err);
   }
 });
@@ -128,11 +165,12 @@ ordersRouter.get('/export.csv', async (req, res, next) => {
     const f = filters(req.query);
     const rows = await sql`${select()} WHERE ${f.where} ORDER BY o.delivery, o.pickup_club, o.ship_postal_code, o.ship_name`;
     const header = ['Pedido', 'Mes', 'Entrega', 'Nombre', 'Teléfono', 'Email', 'Calle', 'Número', 'Piso/Puerta', 'Código postal', 'Ciudad', 'Provincia', 'País',
-      'Pack', 'Frecuencia', 'Botes', 'Grips', 'Bultos', 'Estado', 'Transportista', 'Nº seguimiento', 'Fecha de cobro'];
+      'Pack', 'Frecuencia', 'Botes', 'Grips', 'Bultos', 'Estado', 'Transportista', 'Nº seguimiento', 'Fecha de cobro', 'Origen', 'Pago'];
     const csv = toCsv(header, rows.map((o) => [
-      `PD-${o.id}`, o.period, DELIVERY_LABEL[o.delivery] ? DELIVERY_LABEL[o.delivery](o) : 'A domicilio', o.ship_name, o.ship_phone, o.email, o.ship_street, o.ship_number, o.ship_floor_door, o.ship_postal_code,
+      `PD-${o.id}`, o.period, DELIVERY_LABEL[o.delivery] ? DELIVERY_LABEL[o.delivery](o) : 'A domicilio', o.ship_name, o.ship_phone, isPlaceholderEmail(o.email) ? '' : o.email, o.ship_street, o.ship_number, o.ship_floor_door, o.ship_postal_code,
       o.ship_city, o.ship_province, o.ship_country, o.pack_name, o.interval_months === 1 ? 'Cada mes' : `Cada ${o.interval_months} meses`, o.cans, o.grips, 1, STATUS_LABEL[o.status], o.carrier, o.tracking_number,
       o.paid_at.toLocaleDateString('sv-SE', { timeZone: TZ }), // AAAA-MM-DD en hora de España
+      o.source === 'club_list' ? 'Lista del club' : 'Web', o.payment_method || (o.manual ? '' : 'Stripe'),
     ]));
     await audit(req, 'export_orders', 'order', '', { month: f.month, status: f.status || 'all', rows: rows.length });
     res.set('Content-Type', 'text/csv; charset=utf-8');

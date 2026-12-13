@@ -1,9 +1,12 @@
 import { api } from '../api.js';
 import { setQuery } from '../app.js';
+import { openNewOrder } from './manual-forms.js';
 import { esc, int, eur, botes, date, monthName, currentMonth, packBadge, statusBadge, ORDER_STATUS, orderAddress, pageHeader, monthInput, loading, errorBox, toast, debounce } from '../ui.js';
 
 const TABS = [['', 'Todos'], ['pending', 'Pendientes'], ['shipped', 'Enviados'], ['delivered', 'Entregados']];
 const PACK_OPTIONS = [['', 'Todos los packs'], ['start', 'Pack Básico'], ['player', 'Pack Intermedio'], ['pro', 'Pack Premium']];
+const SOURCE_OPTIONS = [['', 'Web y lista de club'], ['club_list', 'Solo lista del club'], ['web', 'Solo web']];
+const PAY = { efectivo: 'efectivo', bizum: 'Bizum', transferencia: 'transferencia', tarjeta: 'tarjeta', stripe: 'Stripe', otro: 'otro' };
 const CARRIERS = ['Correos Express', 'SEUR', 'MRW', 'GLS', 'Nacex', 'Correos'];
 
 // Estado del envío en Packlink PRO (solo si la clave está configurada y el pedido va por transportista)
@@ -26,9 +29,9 @@ function orderCard(o) {
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="min-w-0">
         <a href="#/clientes/${o.user_id}" class="font-semibold hover:underline">${esc(o.ship_name)}</a>
-        <p class="truncate text-sm text-muted">${esc(o.email)}${o.ship_phone ? ` · <a class="underline" href="tel:${esc(o.ship_phone.replace(/\s/g, ''))}">${esc(o.ship_phone)}</a>` : ''}</p>
+        <p class="truncate text-sm text-muted">${o.email.endsWith('.invalid') ? 'sin email' : esc(o.email)}${o.ship_phone ? ` · <a class="underline" href="tel:${esc(o.ship_phone.replace(/\s/g, ''))}">${esc(o.ship_phone)}</a>` : ''}</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">${o.refunded_cents ? `<span class="rounded-full bg-critical/10 px-2.5 py-1 text-xs font-semibold text-critical">Reembolsado ${eur(o.refunded_cents)}</span>` : ''}<span data-badge>${statusBadge(ORDER_STATUS, o.status, true)}</span>${packBadge(o.pack_slug, o.pack_name)}</div>
+      <div class="flex flex-wrap items-center gap-2">${o.source === 'club_list' ? '<span class="rounded-full bg-lime px-2.5 py-1 text-xs font-semibold text-black">Lista del club</span>' : ''}${o.refunded_cents ? `<span class="rounded-full bg-critical/10 px-2.5 py-1 text-xs font-semibold text-critical">Reembolsado ${eur(o.refunded_cents)}</span>` : ''}<span data-badge>${statusBadge(ORDER_STATUS, o.status, true)}</span>${packBadge(o.pack_slug, o.pack_name)}</div>
     </div>
     <div class="mt-3 grid gap-3 sm:grid-cols-2">
       ${o.delivery === 'club' ? `<div class="rounded-xl border-2 border-lime bg-soft p-3 text-sm">
@@ -43,8 +46,9 @@ function orderCard(o) {
       <div class="rounded-xl bg-soft p-3 text-sm">
         <p class="label mb-0.5">Preparar</p>
         <p class="font-semibold">${botes(o.cans)} + ${o.grips} grips${o.interval_months > 1 ? ` <span class="ml-1 rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-muted">cada ${o.interval_months} meses</span>` : ''}</p>
-        <p class="mt-1 text-xs text-muted">PD-${o.id} · cobrado ${eur(o.amount_cents + o.shipping_cents)} el ${date(o.paid_at)}${o.shipped_at ? ` · enviado ${date(o.shipped_at)}` : ''}${o.delivered_at ? ` · entregado ${date(o.delivered_at)}` : ''}${o.refunded_at ? ` · reembolsado ${date(o.refunded_at)}` : ''}</p>
+        <p class="mt-1 text-xs text-muted">PD-${o.id} · cobrado ${eur(o.amount_cents + o.shipping_cents)}${o.payment_method ? ` en ${PAY[o.payment_method] || esc(o.payment_method)}` : ''} el ${date(o.paid_at)}${o.manual ? ' · entrado a mano' : ''}${o.shipped_at ? ` · enviado ${date(o.shipped_at)}` : ''}${o.delivered_at ? ` · entregado ${date(o.delivered_at)}` : ''}${o.refunded_at ? ` · reembolsado ${date(o.refunded_at)}` : ''}</p>
         ${packlinkLine(o)}
+        <button type="button" class="mt-1 mr-3 text-xs font-semibold text-muted underline hover:text-ink" data-source="${o.source === 'club_list' ? 'web' : 'club_list'}">${o.source === 'club_list' ? 'Quitar marca de lista del club' : 'Marcar como lista del club'}</button>
         <button type="button" class="mt-1 text-xs font-semibold text-muted underline hover:text-ink" data-refund="${o.refunded_cents ? 'false' : 'true'}">${o.refunded_cents ? 'Deshacer reembolso' : 'Marcar como reembolsado'}</button>
       </div>
     </div>
@@ -63,11 +67,13 @@ export async function renderOrders(view, { params, isStale }) {
   const state = {
     month: /^\d{4}-\d{2}$/.test(params.month || '') ? params.month : currentMonth(),
     status: params.status === 'all' ? '' : params.status || 'pending', q: params.q || '', pack: params.pack || '',
+    source: ['club_list', 'web'].includes(params.source) ? params.source : '',
   };
 
   view.innerHTML = `
     ${pageHeader('Pedidos y envíos', 'Prepara, envía y registra el seguimiento de cada caja mensual.',
-      `${monthInput('month', state.month)}<a class="btn-ghost" id="export" href="#" download>
+      `${monthInput('month', state.month)}<button type="button" class="btn-primary" id="new-order">+ Nuevo pedido</button>
+      <button type="button" class="btn-ghost" id="gen-orders" title="Crea los pedidos de este mes de las suscripciones entradas a mano (lista del club) que tocan este mes">Generar pedidos de la lista del club</button><a class="btn-ghost" id="export" href="#" download>
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Exportar CSV (Excel)</a>
       <a class="btn-primary" id="packlink" href="#" download title="Pedidos pendientes a domicilio y a oficina/CityPaq, para Packlink PRO → Nuevo envío → Importar CSV">
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7M12 11v10"/></svg>Exportar para Packlink</a>`)}
@@ -80,6 +86,8 @@ export async function renderOrders(view, { params, isStale }) {
         <input class="input min-w-0 sm:flex-1" id="q" type="search" placeholder="Nombre, email, ciudad, CP, club, oficina o seguimiento" value="${esc(state.q)}" autocomplete="off">
         <label class="sr-only" for="pack">Pack</label>
         <select class="input sm:w-48" id="pack">${PACK_OPTIONS.map(([v, l]) => `<option value="${v}" ${v === state.pack ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label class="sr-only" for="source">Origen</label>
+        <select class="input sm:w-52" id="source">${SOURCE_OPTIONS.map(([v, l]) => `<option value="${v}" ${v === state.source ? 'selected' : ''}>${l}</option>`).join('')}</select>
       </div>
     </div>
     <datalist id="carriers">${CARRIERS.map((c) => `<option value="${c}">`).join('')}</datalist>
@@ -89,8 +97,8 @@ export async function renderOrders(view, { params, isStale }) {
   let orders = [];
 
   async function load() {
-    setQuery({ month: state.month === currentMonth() ? '' : state.month, status: state.status === 'pending' ? '' : state.status || 'all', q: state.q, pack: state.pack });
-    view.querySelector('#export').href = api.exportUrl({ month: state.month, status: state.status, pack: state.pack, q: state.q });
+    setQuery({ month: state.month === currentMonth() ? '' : state.month, status: state.status === 'pending' ? '' : state.status || 'all', q: state.q, pack: state.pack, source: state.source });
+    view.querySelector('#export').href = api.exportUrl({ month: state.month, status: state.status, pack: state.pack, q: state.q, source: state.source });
     view.querySelector('#packlink').href = api.packlinkUrl({ month: state.month, pack: state.pack, q: state.q });
     let data;
     try { data = await api.orders(state); } catch (err) { list.innerHTML = errorBox(err.message); return; }
@@ -112,7 +120,7 @@ export async function renderOrders(view, { params, isStale }) {
     const sm = data.summary, get = (k, f = 'n') => sm[k]?.[f] || 0;
     const allN = get('pending') + get('shipped') + get('delivered');
     view.querySelector('#summary').innerHTML = [
-      ['Pendientes de preparar', int(get('pending')), `de ${int(allN)} pedidos de ${monthName(state.month)}`],
+      ['Pendientes de preparar', int(get('pending')), `de ${int(allN)} pedidos de ${monthName(state.month)}${(get('pending', 'club_list') + get('shipped', 'club_list') + get('delivered', 'club_list')) ? ` · ${int(get('pending', 'club_list') + get('shipped', 'club_list') + get('delivered', 'club_list'))} de lista de club` : ''}`],
       ['Material por preparar', `${int(get('pending', 'cans'))} <span class="text-base font-normal text-muted">botes</span>`, `${int(get('pending', 'grips'))} grips`],
       ['Enviados', int(get('shipped')), 'en camino'],
       ['Entregados', int(get('delivered')), 'confirmados'],
@@ -136,6 +144,22 @@ export async function renderOrders(view, { params, isStale }) {
   });
   view.querySelector('#q').addEventListener('input', debounce((e) => { state.q = e.target.value.trim(); load(); }));
   view.querySelector('#pack').addEventListener('change', (e) => { state.pack = e.target.value; load(); });
+  view.querySelector('#source').addEventListener('change', (e) => { state.source = e.target.value; load(); });
+  view.querySelector('#new-order').addEventListener('click', async () => {
+    const o = await openNewOrder(null, state.month);
+    if (o) { if (o.period !== state.month) { state.month = o.period; view.querySelector('#month').value = o.period; } load(); }
+  });
+  view.querySelector('#gen-orders').addEventListener('click', async (e) => {
+    const pm = prompt(`Crear los pedidos de ${monthName(state.month)} de las suscripciones entradas a mano que tocan este mes.\n\n¿Cómo se cobran? (efectivo, bizum, transferencia, tarjeta, stripe, otro)`, 'efectivo');
+    if (pm === null) return;
+    e.target.disabled = true;
+    try {
+      const r = await api.generateOrders(state.month, pm.trim().toLowerCase());
+      toast(r.created ? `${r.created} pedidos creados.` : 'No había pedidos por crear este mes (ya estaban o no les toca).');
+      load();
+    } catch (err) { toast(err.message, true); }
+    e.target.disabled = false;
+  });
 
   // Al escribir un nº de seguimiento en un pedido pendiente, se propone el estado "Enviado".
   list.addEventListener('input', (e) => {
@@ -157,6 +181,17 @@ export async function renderOrders(view, { params, isStale }) {
       toast(err.message, true);
     }
     load();
+  });
+
+  list.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-source]');
+    if (!b) return;
+    b.disabled = true;
+    try {
+      await api.updateOrder(Number(b.closest('[data-id]').dataset.id), { source: b.dataset.source });
+      toast(b.dataset.source === 'club_list' ? 'Marcado como pedido de la lista del club (y su suscripción).' : 'Marca de lista del club quitada.');
+      load();
+    } catch (err) { toast(err.message, true); b.disabled = false; }
   });
 
   list.addEventListener('click', async (e) => {

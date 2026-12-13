@@ -2,6 +2,7 @@
 // per caixa i per mes. Preus de venda: config/pricing.json. Tot són estimacions de gestió, no comptabilitat oficial.
 import { sql } from '../db/db.js';
 import { PRICING } from '../pricing.js';
+import { CLUB_LIST_DISCOUNT } from './manual.js';
 
 const KEY = 'profit_costs';
 const DELIVERIES = ['home', 'office', 'club'];
@@ -86,7 +87,7 @@ const vatBack = (c) => (c.deductible ? c.amount - real(c) : 0);
  * Benefici d'una caixa: pack de `priceCents` (IVA inclòs) amb `cans` pots i `grips` grips, segons l'entrega.
  * Ingressos sense IVA = (pack + enviament cobrat) / (1 + IVA de venda). Stripe cobra sobre el total amb IVA.
  */
-export function boxProfit({ priceCents, cans, grips }, delivery, costs) {
+export function boxProfit({ priceCents, cans, grips }, delivery, costs, { stripe: withStripe = true } = {}) {
   const v = PRICING.vatRate / 100;
   const price = priceCents / 100;
   const shipCharged = (PRICING.shipping[delivery] || 0) / 100;
@@ -96,7 +97,7 @@ export function boxProfit({ priceCents, cans, grips }, delivery, costs) {
   const productParts = [[it.can, cans], [it.grip, grips], [it.box, 1]];
   const product = productParts.reduce((a, [c, q]) => a + real(c) * q, 0);
   const shipCost = real(costs.shipping[delivery]);
-  const stripe = gross * (costs.stripe.pct / 100) + costs.stripe.fixed;
+  const stripe = withStripe ? gross * (costs.stripe.pct / 100) + costs.stripe.fixed : 0;
   const extras = costs.extras.reduce((a, x) => a + real(x), 0);
   const vatRecovered = productParts.reduce((a, [c, q]) => a + vatBack(c) * q, 0) + vatBack(costs.shipping[delivery])
     + costs.extras.reduce((a, x) => a + vatBack(x), 0);
@@ -114,22 +115,24 @@ export async function getProfit() {
   const packs = await sql`SELECT id, slug, name, commercial_name, cans, grips, price_cents FROM packs ORDER BY sort_order`;
   // Entrega de cada subscripció activa: la de la seva última comanda; si no n'hi ha, club/oficina/domicili segons les dades.
   const subs = await sql`
-    SELECT s.pack_id, s.price_cents, greatest(s.interval_months, 1) AS months,
+    SELECT s.pack_id, s.price_cents, greatest(s.interval_months, 1) AS months, s.source, (s.stripe_subscription_id IS NOT NULL) AS stripe,
       coalesce((SELECT o.delivery FROM orders o WHERE o.subscription_id = s.id ORDER BY o.paid_at DESC LIMIT 1),
         CASE WHEN s.pickup_club <> '' THEN 'club' WHEN s.pickup_office <> '' THEN 'office' ELSE 'home' END) AS delivery
     FROM subscriptions s WHERE s.status = 'active'`;
 
   const rows = packs.map((pk) => {
     const byDelivery = Object.fromEntries(DELIVERIES.map((d) => [d, boxProfit({ priceCents: pk.price_cents, cans: pk.cans, grips: pk.grips }, d, costs)]));
+    // Lista de inscripción del club: 1 € menos por caja, recogida en el club y cobro fuera de Stripe (efectivo, Bizum...)
+    byDelivery.list = boxProfit({ priceCents: Math.max(0, pk.price_cents - CLUB_LIST_DISCOUNT), cans: pk.cans, grips: pk.grips }, 'club', costs, { stripe: false });
     const mine = subs.filter((s) => s.pack_id === pk.id);
     const month = mine.reduce((a, s) => {
       const d = DELIVERIES.includes(s.delivery) ? s.delivery : 'home';
-      const b = boxProfit({ priceCents: s.price_cents, cans: pk.cans, grips: pk.grips }, d, costs);
+      const b = boxProfit({ priceCents: s.price_cents, cans: pk.cans, grips: pk.grips }, d, costs, { stripe: s.stripe });
       a.billing += b.gross / s.months; a.net += b.net / s.months; a.profit += b.profit / s.months;
-      a.byDelivery[d] += 1;
-      if (s.price_cents !== pk.price_cents) a.oldPrice += 1;
+      a.byDelivery[s.source === 'club_list' ? 'list' : d] += 1;
+      if (s.price_cents !== pk.price_cents && !(s.source === 'club_list' && s.price_cents === pk.price_cents - CLUB_LIST_DISCOUNT)) a.oldPrice += 1;
       return a;
-    }, { billing: 0, net: 0, profit: 0, byDelivery: { home: 0, office: 0, club: 0 }, oldPrice: 0 });
+    }, { billing: 0, net: 0, profit: 0, byDelivery: { home: 0, office: 0, club: 0, list: 0 }, oldPrice: 0 });
     return {
       slug: pk.slug, name: pk.name, commercialName: pk.commercial_name, cans: pk.cans, grips: pk.grips, priceCents: pk.price_cents,
       byDelivery,
@@ -140,6 +143,7 @@ export async function getProfit() {
   const sum = (k) => r2(rows.reduce((a, r) => a + r.month[k], 0));
   return {
     vatRate: PRICING.vatRate,
+    clubListDiscount: CLUB_LIST_DISCOUNT / 100,
     shippingCharged: PRICING.shipping,
     costs, saved, defaults: cleanCosts(DEFAULT_COSTS),
     packs: rows,

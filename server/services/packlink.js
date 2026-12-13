@@ -38,7 +38,7 @@ export function packlinkCsv(orders) {
     return [
       ref, SENDER.firstName, SENDER.lastName, SENDER.company, SENDER.address1, SENDER.address2, SENDER.postalCode, SENDER.city, 'ES', 'ES',
       SENDER.phone, SENDER.email, first, last, '', o.ship_street, o.ship_floor_door, o.ship_postal_code, o.ship_city, 'ES',
-      o.ship_country || 'ES', phone(o.ship_phone), o.email, 'no', 'Pelotas y overgrips de padel',
+      o.ship_country || 'ES', phone(o.ship_phone), mail(o.email), 'no', 'Pelotas y overgrips de padel',
       Math.round((o.amount_cents || 0) / 100), BOX.width, BOX.length, BOX.height, WEIGHT_KG[o.pack_slug] ?? 1,
     ].map(clean).join(';');
   });
@@ -52,6 +52,9 @@ export function packlinkCsv(orders) {
 
 const refOf = (o) => (o.delivery === 'office' ? `PD-${o.id} OFICINA${o.pickup_office ? ` ${o.pickup_office}` : ''}` : `PD-${o.id}`).slice(0, 60);
 
+// Clientes entrados a mano sin email: se usa el nuestro para que Packlink acepte el envío.
+const mail = (e) => (String(e || '').endsWith('.invalid') ? SENDER.email : e);
+
 /** Pedido (con pack_slug y email) -> borrador de envío de Packlink. */
 export function packlinkDraft(o) {
   const [first, last] = splitName(o.ship_name);
@@ -62,7 +65,7 @@ export function packlinkDraft(o) {
     },
     to: {
       name: first, surname: last, company: '', street1: o.ship_street, street2: o.ship_floor_door || '', zip_code: o.ship_postal_code,
-      city: o.ship_city, country: o.ship_country || 'ES', phone: phone(o.ship_phone), email: o.email,
+      city: o.ship_city, country: o.ship_country || 'ES', phone: phone(o.ship_phone), email: mail(o.email),
     },
     packages: [{ width: BOX.width, height: BOX.height, length: BOX.length, weight: WEIGHT_KG[o.pack_slug] ?? 1 }],
     content: 'Pelotas y overgrips de padel',

@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { openNewCustomer } from './manual-forms.js';
 import { setQuery } from '../app.js';
 import { esc, int, date, packBadge, statusBadge, SUB_STATUS, pageHeader, loading, errorBox, debounce } from '../ui.js';
 
@@ -9,7 +10,7 @@ export async function renderCustomers(view, { params, isStale }) {
   const state = { q: params.q || '', status: params.status || '', pack: params.pack || '', page: Number(params.page) || 1 };
 
   view.innerHTML = `
-    ${pageHeader('Clientes', 'Busca por nombre, email, teléfono, ciudad o código postal.')}
+    ${pageHeader('Clientes', 'Busca por nombre, email, teléfono, ciudad o código postal.', '<button type="button" class="btn-primary" id="new-customer">+ Nuevo cliente</button>')}
     <div class="card mb-4 flex flex-col gap-3 p-3 xl:flex-row xl:items-center">
       <div class="flex flex-wrap gap-1.5" role="group" aria-label="Estado de la suscripción" id="tabs"></div>
       <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
@@ -41,13 +42,15 @@ export async function renderCustomers(view, { params, isStale }) {
     const pages = Math.ceil(data.total / data.pageSize);
     const link = (c) => `#/clientes/${c.id}`;
     const name = (c) => esc(`${c.first_name} ${c.last_name}`.trim() || c.email);
+    const mail = (c) => (c.email.endsWith('.invalid') ? '<span class="italic">sin email</span>' : esc(c.email));
+    const club = (c) => (c.source === 'club_list' ? ' <span class="ml-1 rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold text-black">Lista club</span>' : '');
     results.innerHTML = `
       <!-- Móvil: tarjetas -->
       <ul class="flex flex-col gap-2 md:hidden">
         ${data.customers.map((c) => `
           <li><a href="${link(c)}" class="card block p-4 hover:border-muted">
-            <div class="flex items-start justify-between gap-2"><span class="font-semibold">${name(c)}</span>${statusBadge(SUB_STATUS, c.status)}</div>
-            <p class="mt-1 truncate text-sm text-muted">${esc(c.email)}</p>
+            <div class="flex items-start justify-between gap-2"><span class="font-semibold">${name(c)}${club(c)}</span>${statusBadge(SUB_STATUS, c.status)}</div>
+            <p class="mt-1 truncate text-sm text-muted">${mail(c)}${c.phone ? ` · ${esc(c.phone)}` : ''}</p>
             <div class="mt-3 flex items-center justify-between gap-2 text-sm">${packBadge(c.pack_slug, c.pack_name)}<span class="text-xs text-muted">${c.status === 'canceled' ? '' : `Renueva ${date(c.current_period_end)}`}</span></div>
           </a></li>`).join('')}
       </ul>
@@ -58,8 +61,8 @@ export async function renderCustomers(view, { params, isStale }) {
           <tbody>
             ${data.customers.map((c) => `
               <tr class="cursor-pointer border-b border-line last:border-0 hover:bg-soft" data-href="${link(c)}">
-                <td class="td font-medium whitespace-nowrap"><a href="${link(c)}" class="hover:underline">${name(c)}</a></td>
-                <td class="td text-muted"><div class="max-w-56 truncate">${esc(c.email)}</div><div class="num whitespace-nowrap">${esc(c.phone)}</div></td>
+                <td class="td font-medium whitespace-nowrap"><a href="${link(c)}" class="hover:underline">${name(c)}</a>${club(c)}</td>
+                <td class="td text-muted"><div class="max-w-56 truncate">${mail(c)}</div><div class="num whitespace-nowrap">${esc(c.phone)}</div></td>
                 <td class="td hidden xl:table-cell">${esc(c.city)}<div class="text-xs text-muted">${esc(c.province)}</div></td>
                 <td class="td">${packBadge(c.pack_slug, c.pack_name)}</td>
                 <td class="td">${statusBadge(SUB_STATUS, c.status)}</td>
@@ -77,6 +80,10 @@ export async function renderCustomers(view, { params, isStale }) {
       </nav>`;
   }
 
+  view.querySelector('#new-customer').addEventListener('click', async () => {
+    const id = await openNewCustomer();
+    if (id) location.hash = `#/clientes/${id}`;
+  });
   view.querySelector('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-status]');
     if (b) { state.status = b.dataset.status; state.page = 1; load(); }

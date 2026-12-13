@@ -5,7 +5,7 @@ import { esc, int, pct, PACK_CLASS, pageHeader, loading, errorBox, toast } from 
 // Els preus surten de config/pricing.json; els costos es canvien aquí (es guarden a la base de dades, sense tocar el codi).
 const fmt = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, useGrouping: 'always' });
 const e = (n) => fmt.format(n || 0);
-const DLV = [['home', 'Domicili'], ['office', 'Correos / CityPaq'], ['club', 'Club Interpàdel']];
+const DLV = [['home', 'Domicili'], ['office', 'Correos / CityPaq'], ['club', 'Recollida al club (web)'], ['list', 'Llista del club (−1 €)']];
 const ROWS = [
   ['gross', 'Cobrat al client (amb IVA)', ''],
   ['shipCharged', '· d\'això, enviament cobrat', 'text-muted'],
@@ -32,20 +32,20 @@ function packCard(p) {
       <p class="text-right"><span class="block text-xs font-semibold uppercase tracking-wide text-muted">Preu actual</span><span class="font-display text-3xl font-extrabold num">${e(p.priceCents / 100)}</span><span class="block text-xs text-muted">per caixa, IVA inclòs</span></p>
     </div>
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[520px] text-sm">
+      <table class="w-full min-w-[680px] text-sm">
         <caption class="sr-only">Benefici d'una caixa ${esc(p.name)} segons l'entrega</caption>
-        <thead><tr class="text-xs uppercase tracking-wide text-muted"><th scope="col" class="px-3 py-2 text-left font-semibold">Per caixa</th>${DLV.map(([, l]) => `<th scope="col" class="px-3 py-2 text-right font-semibold">${l}</th>`).join('')}</tr></thead>
+        <thead><tr class="text-xs uppercase tracking-wide text-muted"><th scope="col" class="px-3 py-2 text-left font-semibold">Per caixa</th>${DLV.map(([d, l]) => `<th scope="col" class="px-3 py-2 text-right font-semibold ${d === 'list' ? 'bg-lime/15' : ''}">${l}${d === 'list' ? `<span class="block text-[11px] font-normal normal-case tracking-normal">${e(p.byDelivery.list.price)} la caixa</span>` : ''}</th>`).join('')}</tr></thead>
         <tbody class="divide-y divide-line">
-          ${ROWS.map(([k, l, c, sign]) => `<tr><th scope="row" class="px-3 py-2 text-left font-normal ${c}">${l}</th>${DLV.map(([d]) => td(p.byDelivery[d][k], sign, c)).join('')}</tr>`).join('')}
-          <tr class="bg-soft"><th scope="row" class="px-3 py-2 text-left font-semibold">Benefici estimat</th>${DLV.map(([d]) => `<td class="px-3 py-2 text-right text-base font-bold num ${tone(p.byDelivery[d].profit)}">${e(p.byDelivery[d].profit)}</td>`).join('')}</tr>
-          <tr><th scope="row" class="px-3 py-2 text-left font-normal">Marge sobre l'ingrés sense IVA</th>${DLV.map(([d]) => `<td class="px-3 py-2 text-right font-semibold num ${tone(p.byDelivery[d].profit)}">${pct(p.byDelivery[d].margin)}</td>`).join('')}</tr>
+          ${ROWS.map(([k, l, c, sign]) => `<tr><th scope="row" class="px-3 py-2 text-left font-normal ${c}">${l}</th>${DLV.map(([d]) => td(p.byDelivery[d][k], sign, `${c} ${d === 'list' ? 'bg-lime/15' : ''}`)).join('')}</tr>`).join('')}
+          <tr class="bg-soft"><th scope="row" class="px-3 py-2 text-left font-semibold">Benefici estimat</th>${DLV.map(([d]) => `<td class="px-3 py-2 text-right text-base font-bold num ${d === 'list' ? 'bg-lime/25' : ''} ${tone(p.byDelivery[d].profit)}">${e(p.byDelivery[d].profit)}</td>`).join('')}</tr>
+          <tr><th scope="row" class="px-3 py-2 text-left font-normal">Marge sobre l'ingrés sense IVA</th>${DLV.map(([d]) => `<td class="px-3 py-2 text-right font-semibold num ${d === 'list' ? 'bg-lime/15' : ''} ${tone(p.byDelivery[d].profit)}">${pct(p.byDelivery[d].margin)}</td>`).join('')}</tr>
           ${DLV.some(([d]) => p.byDelivery[d].vatRecovered) ? `<tr><th scope="row" class="px-3 py-2 text-left font-normal text-muted">IVA suportat deduït dels costos</th>${DLV.map(([d]) => `<td class="px-3 py-2 text-right text-muted num">${e(p.byDelivery[d].vatRecovered)}</td>`).join('')}</tr>` : ''}
         </tbody>
       </table>
     </div>
     <div class="grid grid-cols-2 gap-3 border-t border-line p-4 sm:grid-cols-4 sm:p-5">
       <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Subscripcions actives</p><p class="mt-1 text-xl font-semibold num">${int(p.activeSubs)}</p>
-        <p class="text-xs text-muted">${DLV.map(([d, l]) => `${l.split(' ')[0]} ${int(m.byDelivery[d])}`).join(' · ')}</p></div>
+        <p class="text-xs text-muted">${DLV.map(([d, l]) => `${d === 'list' ? 'Llista' : l.split(' ')[0]} ${int(m.byDelivery[d] || 0)}`).join(' · ')}</p></div>
       <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Facturació / mes</p><p class="mt-1 text-xl font-semibold num">${e(m.billing)}</p><p class="text-xs text-muted">amb IVA i enviament</p></div>
       <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Sense IVA / mes</p><p class="mt-1 text-xl font-semibold num">${e(m.net)}</p></div>
       <div><p class="text-xs font-semibold uppercase tracking-wide text-muted">Benefici estimat / mes</p><p class="mt-1 text-xl font-semibold num ${tone(m.profit)}">${e(m.profit)}</p>
@@ -134,6 +134,7 @@ export async function renderProfit(view, { isStale }) {
           <li>Si un cost té marcat «IVA deduïble», només compta la base (import ÷ (1 + IVA)); si no, compta l'import sencer.</li>
           <li><b>Stripe</b> = total cobrat amb IVA × percentatge + fix. És una referència: la comissió real varia segons la targeta.</li>
           <li><b>Benefici</b> = ingrés sense IVA − productes − transport − Stripe − costos addicionals. <b>Marge</b> = benefici ÷ ingrés sense IVA.</li>
+          <li><b>Llista del club</b> = alta a la llista d'inscripció impresa d'un club col·laborador: preu del web − ${e(d.clubListDiscount)} per caixa, recollida al club (sense enviament) i cobrament fora de Stripe (efectiu, Bizum...), per això no hi ha comissió de Stripe. Les subscripcions marcades com a «llista del club» compten aquí.</li>
           <li>No inclou descomptes puntuals (com el 10 % del codi Interpàdel al primer cobrament), devolucions ni impostos sobre el benefici. És una estimació de gestió, no comptabilitat oficial.</li>
         </ul></details>`;
     wire(d);
