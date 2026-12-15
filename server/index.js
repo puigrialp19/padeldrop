@@ -20,6 +20,8 @@ import { clubLeadRouter, eventRouter, clubLanding, leadsAdminRouter, activityAdm
 import { initLeads } from './services/leads.js';
 import { profitRouter } from './routes/profit.js';
 import { initProfit } from './services/profit.js';
+import { xRouter } from './routes/x.js';
+import { initX, startXClock } from './services/x-agent.js';
 
 // Comprobar la base de datos antes de aceptar visitas.
 try {
@@ -44,6 +46,8 @@ await initOrderExtras();
 try { await initProfit(); } catch (err) { console.error('  No se han podido sincronizar los precios de los packs:', err.message); }
 // Cambio de marca: los nombres comerciales de los packs pasan de PADEL DROP a RALLYBOX (solo ese texto; idempotente).
 try { await sql`UPDATE packs SET commercial_name = replace(commercial_name, 'PADEL DROP', 'RALLYBOX') WHERE commercial_name LIKE 'PADEL DROP%'`; } catch (err) { console.error('  No se han podido renombrar los packs:', err.message); }
+// Agente de X (coste cero): crea sus tablas y arranca el reloj de avisos. Si falla, la web funciona igual.
+try { await initX(); startXClock(); } catch (err) { console.error('  Agente de X no disponible:', err.message); }
 purgeExpiredSessions();
 setInterval(purgeExpiredSessions, 60 * 60 * 1000).unref();
 
@@ -94,6 +98,7 @@ app.use('/api/admin/chat', chatAdminRouter);
 app.use('/api/admin/leads', leadsAdminRouter);
 app.use('/api/admin/activity', activityAdminRouter);
 app.use('/api/admin/profit', profitRouter);
+app.use('/api/admin/x', xRouter);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 
 // 3) Panel /admin. El login y su CSS son públicos; todo lo demás exige sesión de administrador.

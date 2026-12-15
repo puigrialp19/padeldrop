@@ -9,6 +9,7 @@ import { renderChat } from './views/chat.js';
 import { renderLeads } from './views/leads.js';
 import { renderActivity, getSeen } from './views/activity.js';
 import { renderProfit } from './views/profit.js';
+import { renderX } from './views/x.js';
 import { toast } from './ui.js';
 import { initPush } from './push.js';
 
@@ -29,6 +30,7 @@ const routes = [
   { re: /^\/leads$/, nav: 'leads', render: renderLeads },
   { re: /^\/actividad$/, nav: 'actividad', render: renderActivity },
   { re: /^\/rendibilitat$/, nav: 'rendibilitat', render: renderProfit },
+  { re: /^\/x$/, nav: 'x', render: renderX },
 ];
 
 export function parseHash() {

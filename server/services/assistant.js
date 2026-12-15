@@ -292,7 +292,7 @@ let neurons = { day: '', used: 0 };
 const utcDay = () => new Date().toISOString().slice(0, 10);
 export const aiEnabled = () => !!(AI.accountId && AI.token);
 
-function knowledgeText() {
+export function knowledgeText() {
   const p = D.packs.map((x) => `- ${x.short}: ${x.cans} ${x.cans > 1 ? 'botes' : 'bote'} de 3 pelotas + ${x.grips} overgrips por caja. ${eur(x.price)} por caja, IVA incluido. ${x.who}.`).join('\n');
   const faq = SUB_FAQ.map(([q, a]) => `P: ${q}\nR: ${a}`).join('\n');
   return `PACKS (precio por caja, el mismo con cualquier frecuencia; envío aparte):
@@ -343,29 +343,46 @@ async function addNeurons(n) {
   } catch { /* no es crítico */ }
 }
 
-/** Pregunta a la IA gratuita. Devuelve null si no está configurada, se ha agotado el cupo del día o falla. */
-export async function askAI(message, history) {
+// En las pruebas automáticas se sustituye la llamada real por una función falsa.
+let cfFetch = (...a) => fetch(...a);
+export const __setCfFetch = (fn) => { cfFetch = fn; };
+
+/**
+ * Llamada genérica a la IA gratuita, con el mismo cupo diario de neuronas que el asistente.
+ * Devuelve { text, neurons }, { limit: true } si no queda cupo (dejando libres `reserve` neuronas para el chat de la web)
+ * o null si no está configurada o falla.
+ */
+export async function cfChat(msgs, { maxTokens = 350, temperature = 0.3, timeoutMs = 15000, reserve = 0, tag = 'Asistente' } = {}) {
   if (!aiEnabled()) return null;
   const day = utcDay();
   if (neurons.day !== day) neurons = { day, used: 0 };
-  const msgs = [{ role: 'system', content: SYSTEM }, ...history, { role: 'user', content: message }];
   const estIn = msgs.reduce((a, m) => a + m.content.length, 0) / 3.2;
-  const estimate = (estIn * rate[0] + 350 * rate[1]) / 1e6;
-  if (neurons.used + estimate > AI.dailyNeurons) return { limit: true };
+  const estimate = (estIn * rate[0] + maxTokens * rate[1]) / 1e6;
+  if (neurons.used + estimate + reserve > AI.dailyNeurons) return { limit: true };
   let j;
   try {
-    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${AI.accountId}/ai/v1/chat/completions`, {
+    const res = await cfFetch(`https://api.cloudflare.com/client/v4/accounts/${AI.accountId}/ai/v1/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${AI.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: AI.model, messages: msgs, max_tokens: 350, temperature: 0.3 }),
-      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ model: AI.model, messages: msgs, max_tokens: maxTokens, temperature }),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     j = await res.json().catch(() => ({}));
-    if (!res.ok) { console.error('  Asistente: la IA ha respondido', res.status, JSON.stringify(j).slice(0, 300)); await addNeurons(estimate); return null; }
-  } catch (err) { console.error('  Asistente: no se ha podido usar la IA:', err.message); return null; }
+    if (!res.ok) { console.error(`  ${tag}: la IA ha respondido`, res.status, JSON.stringify(j).slice(0, 300)); await addNeurons(estimate); return null; }
+  } catch (err) { console.error(`  ${tag}: no se ha podido usar la IA:`, err.message); return null; }
   const u = j.usage || j.result?.usage || {};
-  await addNeurons(u.prompt_tokens != null ? (u.prompt_tokens * rate[0] + (u.completion_tokens || 0) * rate[1]) / 1e6 : estimate);
-  let text = String(j.choices?.[0]?.message?.content ?? j.result?.response ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  const spent = u.prompt_tokens != null ? (u.prompt_tokens * rate[0] + (u.completion_tokens || 0) * rate[1]) / 1e6 : estimate;
+  await addNeurons(spent);
+  const text = String(j.choices?.[0]?.message?.content ?? j.result?.response ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  return { text, neurons: spent };
+}
+
+/** Pregunta a la IA gratuita. Devuelve null si no está configurada, se ha agotado el cupo del día o falla. */
+export async function askAI(message, history) {
+  const msgs = [{ role: 'system', content: SYSTEM }, ...history, { role: 'user', content: message }];
+  const r = await cfChat(msgs);
+  if (!r || r.limit) return r;
+  let text = r.text;
   if (!text) return null;
   const pack = (text.match(/\[PACK:(start|player|pro)\]/i) || [])[1]?.toLowerCase() || null;
   const wa = /\[WHATSAPP\]/i.test(text);
