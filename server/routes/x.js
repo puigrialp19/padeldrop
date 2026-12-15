@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { audit } from '../db/db.js';
 import {
-  CATEGORIES, ACCOUNT_CATS, SEARCHES, SITE_LINK, getSettings, saveSettings, generatePlan, rewritePost, listPosts, savePost,
+  CATEGORIES, FORMATS, ACCOUNT_CATS, SEARCHES, SITE_LINK, getSettings, saveSettings, generatePlan, rewritePost, listPosts, savePost,
   importPosts, createReply, listReplies, saveReply, addAccounts, listAccounts, saveAccount, saveFollowers, stats,
 } from '../services/x-agent.js';
 
@@ -22,7 +22,7 @@ const wrap = (fn) => async (req, res) => {
 
 xRouter.get('/', wrap(async () => {
   const [settings, posts, replies, accounts, st] = await Promise.all([getSettings(), listPosts(), listReplies(), listAccounts(), stats()]);
-  return { settings, posts, replies, accounts, stats: st, categories: CATEGORIES, accountCategories: ACCOUNT_CATS, searches: SEARCHES, siteLink: SITE_LINK };
+  return { settings, posts, replies, accounts, stats: st, categories: CATEGORIES, formats: FORMATS, accountCategories: ACCOUNT_CATS, searches: SEARCHES, siteLink: SITE_LINK };
 }));
 xRouter.put('/settings', wrap(async (req) => {
   const s = await saveSettings(req.body || {});

@@ -10,6 +10,7 @@ import { sql } from '../db/db.js';
 import { TZ } from './metrics.js';
 import { notifyAdmins } from './push.js';
 import { cfChat, aiEnabled, knowledgeText, D } from './assistant.js';
+import { buildBank } from './x-bank.js';
 
 // ---------- Categorías y valores por defecto ----------
 export const CATEGORIES = {
@@ -23,6 +24,20 @@ export const CATEGORIES = {
   torneos: { label: 'Torneos', hint: 'un torneo real (local o del circuito) con fecha y lugar reales', needsSource: true },
 };
 const CAT_KEYS = Object.keys(CATEGORIES);
+export const FORMATS = {
+  post: { label: 'Post', how: 'un solo post de 2-4 frases. La primera línea engancha sola; deja una línea en blanco antes del remate' },
+  lista: { label: 'Lista', how: 'un solo post con una frase de entrada y 4-5 puntos cortos con «·», y un cierre con gracia o una pregunta' },
+  hilo: { label: 'Hilo', how: 'un hilo de 4-6 partes. La primera promete algo concreto y acaba en 🧵; cada parte aporta una idea con detalle; la última cierra con una pregunta' },
+  pregunta: { label: 'Pregunta', how: 'un post que plantea una situación concreta y acaba en una pregunta fácil de responder (A/B o «¿tú qué haces?»)' },
+};
+/** Formatos que encajan con cada categoría (el primero es el habitual). */
+const CAT_FORMATS = {
+  consejos: ['post', 'lista', 'hilo'], humor: ['post', 'lista'], debate: ['pregunta'], opinion: ['post'],
+  curiosidades: ['post', 'hilo'], marca: ['post', 'lista'], noticias: ['post'], torneos: ['post'],
+};
+const PART_SEP = /\n\s*-{3,}\s*\n/;
+/** Partes de un post (un hilo separa sus partes con una línea ---). */
+export const postParts = (text) => String(text || '').split(PART_SEP).map((t) => t.trim()).filter(Boolean);
 const DEFAULT_WEIGHTS = { consejos: 20, humor: 15, debate: 14, curiosidades: 12, marca: 12, opinion: 11, noticias: 8, torneos: 8 };
 const DEFAULT_SLOTS = { 1: ['13:30'], 2: ['09:00', '20:30'], 3: ['09:00', '14:00', '20:30'] };
 const DEFAULTS = {
@@ -134,6 +149,8 @@ export async function initX() {
       action  text NOT NULL,
       detail  text NOT NULL DEFAULT ''
     );
+    ALTER TABLE x_posts ADD COLUMN IF NOT EXISTS format text NOT NULL DEFAULT 'post';  -- post | hilo | lista | pregunta
+    ALTER TABLE x_posts ADD COLUMN IF NOT EXISTS image text NOT NULL DEFAULT '';       -- idea de foto o vídeo para acompañarlo
     ALTER TABLE x_posts ENABLE ROW LEVEL SECURITY;
     ALTER TABLE x_replies ENABLE ROW LEVEL SECURITY;
     ALTER TABLE x_accounts ENABLE ROW LEVEL SECURITY;
@@ -188,9 +205,12 @@ const OK_EUROS = new Set([...D.packs.map((p) => p.price), D.ship.home, D.ship.of
 export function checkPost(p, recent = []) {
   const warnings = [];
   const text = String(p.text || '');
-  const len = xLength(text);
+  const parts = postParts(text);
+  const lens = parts.map(xLength);
+  const len = lens[0] || 0;
   if (!text.trim()) warnings.push({ level: 'block', msg: 'Falta el texto.' });
-  if (len > MAX_LEN) warnings.push({ level: 'block', msg: `Tiene ${len} caracteres: X permite ${MAX_LEN}.` });
+  lens.forEach((l, i) => { if (l > MAX_LEN) warnings.push({ level: 'block', msg: `${parts.length > 1 ? `La parte ${i + 1}` : 'El post'} tiene ${l} caracteres: X permite ${MAX_LEN}.` }); });
+  if (parts.length > 8) warnings.push({ level: 'block', msg: 'Un hilo de más de 8 partes no se lee: recórtalo.' });
   if (CATEGORIES[p.category]?.needsSource && !String(p.source || '').trim()) warnings.push({ level: 'block', msg: 'Noticias y torneos necesitan la fuente (enlace o texto de dónde sale).' });
   for (const m of text.matchAll(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?\b)/gi)) {
     if (!OK_EUROS.has(Math.round(parseFloat(m[1].replace(',', '.')) * 100))) warnings.push({ level: 'block', msg: `El importe ${m[0]} no es ningún precio de RALLYBOX.` });
@@ -201,51 +221,11 @@ export function checkPost(p, recent = []) {
   if (/https?:\/\//.test(text) && !text.includes('rallybox.es')) warnings.push({ level: 'warn', msg: 'Lleva un enlace externo: X suele mostrar menos los posts con enlaces.' });
   const twin = recent.find((r) => r.id !== p.id && similarity(`${r.topic} ${r.text}`, `${p.topic} ${p.text}`) >= 0.45);
   if (twin) warnings.push({ level: 'warn', msg: `Se parece a otro post (${twin.topic || twin.text.slice(0, 40)}).` });
-  return { len, warnings, blocked: warnings.some((w) => w.level === 'block') };
+  return { len, lens, parts: parts.length, warnings, blocked: warnings.some((w) => w.level === 'block') };
 }
 
-// ---------- Banco de posts propios (cuando no hay IA). Solo datos seguros, sin inventar nada. ----------
-const brand = () => {
-  const [s, p, r] = D.packs;
-  const eur = (x) => x.toLocaleString('es-ES', { minimumFractionDigits: 2 }) + ' €';
-  return [
-    { topic: 'Qué es RALLYBOX', text: `Pelotas nuevas cada mes sin acordarte de comprarlas. Eso es RALLYBOX: eliges pack, eliges cada cuánto y te olvidas. 🎾📦` },
-    { topic: 'Packs y precios', text: `${s.short}: ${s.cans} bote al mes. ${p.short}: ${p.cans}. ${r.short}: ${r.cans}. Desde ${eur(s.price)} la caja, con overgrips incluidos. Tú decides cuántos partidos juegas.` },
-    { topic: 'Recogida en club', text: 'Si juegas en uno de nuestros clubs, recoges la caja allí mismo y sin gastos de envío. Pelotas nuevas al lado de la pista.' },
-    { topic: 'Sin permanencia', text: 'Sin permanencia: si un mes no juegas, la pausas o la cancelas. Las pelotas nuevas, que no se conviertan en otra cuota que olvidas.' },
-  ];
-};
-const BANK = {
-  consejos: [
-    { topic: 'Cuándo cambiar las pelotas', text: 'Si al botar la pelota apenas te llega a la cintura y en la pared se queda «muerta», no es que juegues peor: es que la pelota ya no tiene presión. Bote nuevo y a jugar.' },
-    { topic: 'Cambiar el overgrip', text: 'Si el overgrip está brillante, liso o se mueve al girar la pala, ya toca cambiarlo. Un grip gastado te obliga a apretar más y el antebrazo lo nota.' },
-    { topic: 'Bote abierto dura poco', text: 'Un bote abierto pierde presión aunque no juegues. Si lo abriste hace semanas, el primer partido con él ya no será el mismo.' },
-    { topic: 'Calentar antes de jugar', text: 'Cinco minutos de movilidad de hombro, muñeca y tobillos antes del partido valen más que el primer set entero de calentamiento a lo loco.' },
-    { topic: 'Globo como defensa', text: 'Cuando estés en apuros, globo alto y profundo. Te da tiempo a recolocarte y obliga a la pareja rival a retroceder. No es rendirse: es táctica.' },
-    { topic: 'Hablar con la pareja', text: '«Mía», «tuya», «voy». Tres palabras que ahorran más puntos que cualquier golpe nuevo. En pádel se juega en pareja también con la boca.' },
-  ],
-  humor: [
-    { topic: 'Pelotas desde Navidad', text: 'POV: tu compañero dice que las pelotas «todavía están bien». Llevan jugando con ellas desde Navidad. 💀🎾' },
-    { topic: 'El grupo de WhatsApp', text: 'El grupo de pádel: 47 mensajes para cuadrar un partido de 4 personas. Al final juegan los mismos de siempre a la hora de siempre.' },
-    { topic: 'El que cuenta mal', text: 'Siempre hay uno en la pista que no sabe cómo van, pero está seguro de que van ganando.' },
-    { topic: '¿Quién trae pelotas?', text: 'La frase más temida antes de un partido: «¿alguien ha traído pelotas?». Silencio. Miradas. Un bote del año pasado aparece en una bolsa.' },
-  ],
-  debate: [
-    { topic: 'Pelotas por partido', text: 'Debate serio: ¿cada cuántos partidos abrís un bote nuevo? Hay gente que dice 1 y gente que dice «cuando se rompa». ¿Tú de qué equipo eres?' },
-    { topic: 'Drive o revés', text: 'Pregunta para vuestra pareja de pádel: ¿quién juega en el revés y por qué? ¿Lo decidisteis o simplemente pasó?' },
-    { topic: 'Mejor hora para jugar', text: '¿Pádel a primera hora de la mañana o a última de la noche? Defended vuestra respuesta.' },
-  ],
-  opinion: [
-    { topic: 'Pelotas nuevas en amistosos', text: 'Opinión: jugar un amistoso con pelotas nuevas cambia más el partido que estrenar pala. La pala es la misma cada día; la pelota muerta te cambia todo el juego.' },
-    { topic: 'Calentar es parte del partido', text: 'Opinión impopular: el calentamiento no es tiempo perdido de la reserva. Es lo que hace que el último set no lo juegues lesionado.' },
-  ],
-  curiosidades: [
-    { topic: 'Medidas de la pista', text: 'Dato: una pista de pádel mide 20 x 10 metros. Por eso el juego es tan rápido y los cristales entran tanto en juego.' },
-    { topic: 'Origen del pádel', text: 'El pádel nació a finales de los años 60 en Acapulco (México), en la casa de Enrique Corcuera. Hoy es uno de los deportes que más crece en España.' },
-    { topic: 'Pelota de pádel vs tenis', text: '¿Sabías que la pelota de pádel se parece a la de tenis pero tiene menos presión? Por eso bota algo menos y el juego es más controlado.' },
-  ],
-  marca: brand(),
-};
+// ---------- Banco de posts propios (cuando no hay IA): server/services/x-bank.js ----------
+const BANK = buildBank(D);
 
 // ---------- IA ----------
 async function xNeuronsToday() {
@@ -264,17 +244,51 @@ async function ai(system, user, maxTokens) {
   if (r?.neurons) await addXNeurons(r.neurons);
   return r;
 }
+// Contexto de la época del año en Lleida: solo cosas generales y seguras, para que los posts no suenen a plantilla.
+const SEASON = {
+  1: 'enero: vuelta tras las fiestas, propósitos de año nuevo (volver a jugar, ponerse en forma), frío y boira en Ponent, pistas exteriores heladas a primera hora',
+  2: 'febrero: sigue el frío y la boira, Carnaval, mitad de temporada de ligas',
+  3: 'marzo: llega la primavera, a finales de mes se cambia la hora y hay más luz por la tarde',
+  4: 'abril: buen tiempo, ganas de jugar fuera, Semana Santa (según el año)',
+  5: 'mayo: empieza el calor, días largos, partidos al salir del trabajo con luz',
+  6: 'junio: calor, Sant Joan, final de ligas y de curso, vacaciones a la vista',
+  7: 'julio: mucho calor en Lleida, se juega temprano o por la noche, hidratación; con calor la pelota bota más',
+  8: 'agosto: vacaciones, calor fuerte, partidos en el pueblo o en la playa, grupos a medio gas',
+  9: 'septiembre: vuelta a la rutina, nuevas ligas y grupos, propósitos de septiembre',
+  10: 'octubre: temporada en marcha; a finales de mes se cambia la hora y anochece antes',
+  11: 'noviembre: llegan el frío y la boira, más partidos indoor, pistas exteriores húmedas',
+  12: 'diciembre: frío y boira, Navidad, cenas de empresa, regalos para quien juega a pádel, partidos entre fiestas, propósitos para el año nuevo; con frío la pelota bota menos',
+};
+const WEEKDAY = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+function dayNote(ymd) {
+  const wd = new Date(`${ymd}T12:00:00Z`).getUTCDay();
+  const extra = wd === 5 ? ' (viernes: se organizan los partidos del finde)' : wd === 0 || wd === 6 ? ' (fin de semana: día de partido)' : wd === 1 ? ' (lunes: vuelta a la semana)' : '';
+  return `${WEEKDAY[wd]} ${+ymd.slice(8, 10)}${extra}`;
+}
+// Ejemplos del nivel que buscamos (del banco propio), para que la IA lo vea y no lo copie.
+const EXAMPLES = ['Tipos de compañero', 'Bote nuevo en el 5-5', 'Pádel en invierno con boira', 'Volea: pala delante']
+  .map((t) => Object.values(BANK).flat().find((b) => b.topic === t)).filter(Boolean);
+
 function systemPrompt(settings) {
-  return `Eres quien lleva la cuenta de X (Twitter) de RALLYBOX (@rallyboxpadel), una suscripción de pelotas y overgrips de pádel con base en Lleida (Guissona, Tàrrega, Golmés, Agramunt, Balaguer…).
+  return `Eres el community manager de la cuenta de X (Twitter) de RALLYBOX (@rallyboxpadel), una suscripción de pelotas y overgrips de pádel con base en Lleida (Guissona, Tàrrega, Golmés, Agramunt, Balaguer…). Escribes como un jugador de pádel de Ponent con gracia, no como una marca.
 VOZ: ${settings.voice}
-FORMATO: posts de máximo 250 caracteres. Sin enlaces. Como mucho 1 hashtag (a menudo ninguno) y como mucho 1 emoji. Nada de «¡Descubre…!» ni tono de anuncio. Sin comillas alrededor del post.
+
+CÓMO ES UN BUEN POST (esto es lo que importa):
+- La primera línea engancha por sí sola: una situación concreta, una afirmación con opinión o una promesa útil. Nunca empieces con «¿Sabías que…?», «Descubre», «Hoy hablamos de» ni con el nombre de la marca.
+- Detalles concretos y reconocibles: el 5-5 del tercer set, el bote abierto del maletero, la boira de las 9, el grupo de WhatsApp, el cristal que «hoy bota raro». Nada genérico tipo «el pádel es un deporte increíble».
+- Una sola idea por post, bien rematada. Usa saltos de línea y deja una línea en blanco antes del remate.
+- Termina con un remate, un giro de humor o una pregunta fácil de responder. Que dé ganas de citar, responder o guardar.
+- Sin enlaces, como mucho 1 emoji (en hilos, 🧵 al final de la primera parte), sin hashtags. Sin comillas alrededor del post. Cada parte, como mucho 270 caracteres.
+
 REGLAS QUE NO SE ROMPEN:
-- No inventes datos, cifras, resultados, noticias, fichajes, fechas ni torneos. Si no estás seguro de un dato, no lo uses.
-- Nunca digas que un jugador, club, marca o persona usa, recomienda, patrocina o colabora con RALLYBOX.
-- No menciones a ninguna cuenta con @.
-- La mayoría de posts NO hablan de RALLYBOX: aportan valor o humor de pádel. Solo los de la categoría «marca» hablan de RALLYBOX, y solo con estos datos:
+- No inventes datos, cifras, resultados, noticias, fichajes, fechas ni torneos. En consejos y curiosidades usa solo reglamento, material y técnica muy conocidos; si dudas de un dato, no lo uses.
+- Nunca digas ni insinúes que un jugador, club, marca o persona usa, recomienda, patrocina o colabora con RALLYBOX.
+- No menciones a ninguna cuenta con @. No hables de descuentos ni promociones.
+- La mayoría de posts NO hablan de RALLYBOX: aportan valor o humor de pádel. Solo los de «marca» hablan de RALLYBOX, sin sonar a anuncio, y solo con estos datos:
 ${knowledgeText().split('PREGUNTAS FRECUENTES:')[0].trim()}
-- No repitas temas ni frases de los posts recientes.`;
+
+EJEMPLOS DEL NIVEL QUE BUSCAMOS (no los copies ni repitas sus temas; ‖ separa las partes de un hilo):
+${EXAMPLES.map((e) => `[${e.format}] ${postParts(e.text).join(' ‖ ')}`).join('\n\n')}`;
 }
 function parseJsonArray(text) {
   const s = String(text || '');
@@ -282,26 +296,39 @@ function parseJsonArray(text) {
   if (a < 0 || b <= a) return null;
   try { const v = JSON.parse(s.slice(a, b + 1)); return Array.isArray(v) ? v : null; } catch { return null; }
 }
-const cleanAiText = (t) => clip(String(t || '').trim().replace(/^["«“]+|["»”]+$/g, '').replace(/\n{3,}/g, '\n\n'), 400);
+const cleanAiText = (t) => String(t || '').trim().replace(/^["«“]+|["»”]+$/g, '').replace(/\n{3,}/g, '\n\n').replace(/^\d+\/\d*\s+/, '');
+/** Junta las partes que devuelve la IA en el texto del post (un hilo separa sus partes con una línea ---). */
+function joinParts(o, format) {
+  let parts = Array.isArray(o.partes) ? o.partes : [o.texto ?? o.text ?? ''];
+  parts = parts.map(cleanAiText).filter(Boolean);
+  if (format !== 'hilo') parts = parts.slice(0, 1);
+  return clip(parts.slice(0, 8).join('\n---\n'), 2400);
+}
 
-/** Escribe con la IA los posts de una lista de huecos [{category, extra}]. Devuelve [{topic, text}] (o null si no hay IA). */
+/** Escribe con la IA los posts de una lista de huecos [{category, format, day, extra}]. Devuelve [{topic, text, image}] (o null si no hay IA). */
 async function writeWithAI(items, settings, recent) {
   if (!aiEnabled() || !items.length) return null;
   const recentTopics = recent.slice(0, 40).map((r) => `- [${r.category}] ${r.topic || r.text.slice(0, 60)}`).join('\n') || '- (ninguno)';
-  const list = items.map((it, i) => `${i + 1}. Categoría «${it.category}»: ${CATEGORIES[it.category].hint}${it.extra ? `\n   Basado SOLO en esta fuente: ${clip(it.extra, 700)}` : ''}`).join('\n');
-  const user = `Escribe ${items.length} posts distintos para X, uno por línea de la lista. Cada uno con un tema diferente y que no se repita con los recientes.
+  const month = +(items[0].day || localDay()).slice(5, 7);
+  const list = items.map((it, i) => `${i + 1}. ${it.day ? `Se publica el ${dayNote(it.day)}. ` : ''}Categoría «${it.category}»: ${CATEGORIES[it.category].hint}.
+   Formato «${it.format}»: ${FORMATS[it.format].how}.${it.extra ? `\n   Basado SOLO en esta información: ${clip(it.extra, 900)}` : ''}`).join('\n');
+  const user = `Escribe ${items.length > 1 ? `${items.length} piezas distintas` : 'una pieza'} para X, una por cada punto de la lista, cada una con un tema diferente que no se repita con los recientes.
+ÉPOCA DEL AÑO (úsala cuando encaje, sin forzarla): ${SEASON[month]}.
 LISTA:
 ${list}
 TEMAS RECIENTES (no los repitas):
 ${recentTopics}
-Responde SOLO con un array JSON, sin texto antes ni después: [{"n":1,"tema":"tema en 3-6 palabras","texto":"el post"}, …]`;
-  const r = await ai(systemPrompt(settings), user, Math.min(1800, 160 * items.length + 200));
+Responde SOLO con un array JSON, sin texto antes ni después:
+[{"n":1,"tema":"tema en 3-6 palabras","partes":["texto de la parte 1","parte 2 (solo en hilos)"],"imagen":"idea breve de foto o vídeo de móvil para acompañarlo, o vacío"}]`;
+  const hilos = items.filter((x) => x.format === 'hilo').length;
+  const r = await ai(systemPrompt(settings), user, Math.min(3000, 220 * items.length + 450 * hilos + 300));
   if (!r || r.limit) return r?.limit ? { limit: true } : null;
   const arr = parseJsonArray(r.text);
   if (!arr) return null;
-  return items.map((_, i) => {
+  return items.map((it, i) => {
     const o = arr.find((x) => Number(x?.n) === i + 1) || arr[i];
-    return o && o.texto ? { topic: clip(String(o.tema || '').trim(), 80), text: cleanAiText(o.texto) } : null;
+    const text = o ? joinParts(o, it.format) : '';
+    return text ? { topic: clip(String(o.tema || '').trim(), 80), text, image: clip(String(o.imagen || '').trim(), 200) } : null;
   });
 }
 
@@ -324,6 +351,21 @@ function pickCategories(n, weights, lastCat = '') {
   return seq;
 }
 
+/** Formato de cada hueco: va rotando los que encajan con cada categoría, con 1 hilo por semana más o menos. */
+function pickFormats(cats) {
+  const used = {};
+  let hilos = 0;
+  const maxHilos = Math.max(1, Math.round(cats.length / 7));
+  return cats.map((c) => {
+    const opts = CAT_FORMATS[c] || ['post'];
+    used[c] = (used[c] || 0) + 1;
+    let fmt = opts[(used[c] - 1) % opts.length];
+    if (fmt === 'hilo' && hilos >= maxHilos) fmt = opts[0];
+    if (fmt === 'hilo') hilos++;
+    return fmt;
+  });
+}
+
 async function recentPosts(days = 120) {
   return sql`SELECT id, category, topic, text FROM x_posts WHERE status <> 'discarded' AND created_at > now() - ${`${days} days`}::interval ORDER BY created_at DESC LIMIT 200`;
 }
@@ -344,15 +386,16 @@ export async function generatePlan({ days = 7, start } = {}) {
   if (!slots.length) return { created: 0, ai: false, message: 'Esos días ya tienen sus posts.' };
   const [last] = await sql`SELECT category FROM x_posts WHERE status <> 'discarded' ORDER BY scheduled_at DESC NULLS LAST LIMIT 1`;
   const cats = pickCategories(slots.length, weights, last?.category);
+  const formats = pickFormats(cats);
   const recent = await recentPosts();
   const usedTopics = new Set(recent.map((r) => r.topic.toLowerCase()));
 
   // Noticias y torneos: sin fuente no se escriben (quedan como idea para que pegues la noticia o el torneo)
-  const toWrite = cats.map((c, i) => ({ i, category: c })).filter((x) => !CATEGORIES[x.category].needsSource);
+  const toWrite = cats.map((c, i) => ({ i, category: c, format: formats[i], day: slots[i].day })).filter((x) => !CATEGORIES[x.category].needsSource);
   let written = null, limit = false;
   if (toWrite.length) {
-    for (let k = 0; k < toWrite.length; k += 7) {
-      const chunk = toWrite.slice(k, k + 7);
+    for (let k = 0; k < toWrite.length; k += 4) {
+      const chunk = toWrite.slice(k, k + 4);
       const res = await writeWithAI(chunk, settings, recent);
       if (res?.limit) { limit = true; break; }
       if (!res) break;
@@ -367,17 +410,18 @@ export async function generatePlan({ days = 7, start } = {}) {
     const at = madridToUtc(day, hm);
     let row;
     if (written?.[i]?.text) {
-      row = { topic: written[i].topic, text: written[i].text, status: 'draft', origin: 'ia' }; fromAI++;
+      row = { ...written[i], format: formats[i], status: 'draft', origin: 'ia' }; fromAI++;
     } else if (!CATEGORIES[category].needsSource) {
       const pool = (BANK[category] || []).filter((b) => !usedTopics.has(b.topic.toLowerCase()));
       if (pool.length) {
-        const b = pool[0]; usedTopics.add(b.topic.toLowerCase());
-        row = { topic: b.topic, text: b.text, status: 'draft', origin: 'banco' }; fromBank++;
+        const b = pool.find((x) => x.format === formats[i]) || pool[0];
+        usedTopics.add(b.topic.toLowerCase());
+        row = { topic: b.topic, text: b.text, format: b.format, image: b.image, status: 'draft', origin: 'banco' }; fromBank++;
       }
     }
-    if (!row) { row = { topic: '', text: '', status: 'idea', origin: 'manual' }; ideas++; }
-    await sql`INSERT INTO x_posts (category, topic, text, status, origin, scheduled_at)
-      VALUES (${category}, ${row.topic}, ${row.text}, ${row.status}, ${row.origin}, ${at})`;
+    if (!row) { row = { topic: '', text: '', format: formats[i], image: '', status: 'idea', origin: 'manual' }; ideas++; }
+    await sql`INSERT INTO x_posts (category, topic, text, format, image, status, origin, scheduled_at)
+      VALUES (${category}, ${row.topic}, ${row.text}, ${row.format}, ${row.image || ''}, ${row.status}, ${row.origin}, ${at})`;
     created++;
     if (row.text) recent.unshift({ id: 0, category, topic: row.topic, text: row.text });
   }
@@ -394,20 +438,22 @@ export async function rewritePost(id, { hint = '' } = {}) {
   const settings = await getSettings();
   const recent = (await recentPosts()).filter((r) => r.id !== p.id);
   const extra = [p.source && `Fuente: ${p.source}`, hint && `Indicación: ${clip(hint, 300)}`, p.text && `Versión anterior (haz una distinta): ${p.text}`].filter(Boolean).join('\n');
-  const res = await writeWithAI([{ category: p.category, extra }], settings, recent);
+  const format = FORMATS[p.format] ? p.format : 'post';
+  const res = await writeWithAI([{ category: p.category, format, day: p.scheduled_at ? localDay(p.scheduled_at) : '', extra }], settings, recent);
   if (res?.limit) throw Object.assign(new Error('Se ha agotado el cupo gratuito de IA de hoy. Mañana vuelve a estar disponible.'), { status: 429 });
   if (!res?.[0]?.text) throw Object.assign(new Error('La IA no ha devuelto un post válido. Prueba otra vez.'), { status: 502 });
-  const [row] = await sql`UPDATE x_posts SET text = ${res[0].text}, topic = ${res[0].topic || p.topic}, origin = 'ia',
+  const [row] = await sql`UPDATE x_posts SET text = ${res[0].text}, topic = ${res[0].topic || p.topic}, origin = 'ia', image = ${res[0].image || p.image},
     status = CASE WHEN status = 'idea' THEN 'draft' ELSE status END, updated_at = now() WHERE id = ${id} RETURNING *`;
-  return row;
+  return withExtras(row, recent);
 }
 
 // ---------- Posts: listar, crear, editar ----------
+const withExtras = (p, recent) => ({ ...p, check: checkPost(p, recent.filter((r) => r.id !== p.id)), intent: intentUrl(postParts(p.text)[0] || ''), parts: postParts(p.text) });
 export async function listPosts() {
   const rows = await sql`SELECT * FROM x_posts WHERE status <> 'discarded' AND (scheduled_at IS NULL OR scheduled_at > now() - interval '60 days'
     OR published_at > now() - interval '60 days') ORDER BY scheduled_at NULLS FIRST, id`;
   const recent = await recentPosts();
-  return rows.map((p) => ({ ...p, check: checkPost(p, recent), intent: intentUrl(p.text) }));
+  return rows.map((p) => withExtras(p, recent));
 }
 
 const STATUS = ['idea', 'draft', 'approved', 'published', 'discarded'];
@@ -415,10 +461,12 @@ const optInt = (v) => (v === '' || v == null ? null : Math.max(0, Math.min(1e9, 
 export async function savePost(id, input) {
   const [cur] = id ? await sql`SELECT * FROM x_posts WHERE id = ${id}` : [null];
   if (id && !cur) throw Object.assign(new Error('Post no encontrado.'), { status: 404 });
-  const p = { ...(cur || { category: 'consejos', topic: '', text: '', status: 'draft', source: '', tweet_url: '', scheduled_at: null }) };
+  const p = { ...(cur || { category: 'consejos', format: 'post', image: '', topic: '', text: '', status: 'draft', source: '', tweet_url: '', scheduled_at: null }) };
+  if (input.format != null) { if (!FORMATS[input.format]) throw Object.assign(new Error('Formato no válido.'), { status: 400 }); p.format = input.format; }
+  if (input.image != null) p.image = clip(String(input.image).trim(), 300);
   if (input.category != null) { if (!CATEGORIES[input.category]) throw Object.assign(new Error('Categoría no válida.'), { status: 400 }); p.category = input.category; }
   if (input.topic != null) p.topic = clip(String(input.topic).trim(), 80);
-  if (input.text != null) p.text = clip(String(input.text).replace(/\r/g, ''), 600);
+  if (input.text != null) p.text = clip(String(input.text).replace(/\r/g, ''), 2400);
   if (input.source != null) p.source = clip(String(input.source).trim(), 1000);
   if (input.tweet_url != null) {
     const u = String(input.tweet_url).trim();
@@ -451,35 +499,54 @@ export async function savePost(id, input) {
   };
   let row;
   if (cur) {
-    [row] = await sql`UPDATE x_posts SET category = ${p.category}, topic = ${p.topic}, text = ${p.text}, source = ${p.source},
+    [row] = await sql`UPDATE x_posts SET category = ${p.category}, format = ${p.format}, image = ${p.image}, topic = ${p.topic}, text = ${p.text}, source = ${p.source},
       tweet_url = ${p.tweet_url}, scheduled_at = ${p.scheduled_at}, status = ${status}, published_at = ${publishedAt},
       notified_at = ${notifiedReset ? null : cur.notified_at}, impressions = ${m.impressions}, likes = ${m.likes},
       replies = ${m.replies}, reposts = ${m.reposts}, updated_at = now() WHERE id = ${id} RETURNING *`;
     if (status !== cur.status) await log(`post_${status}`, `#${id} ${p.topic || p.text.slice(0, 60)}`);
   } else {
-    [row] = await sql`INSERT INTO x_posts (category, topic, text, source, status, origin, scheduled_at, tweet_url, published_at)
-      VALUES (${p.category}, ${p.topic}, ${p.text}, ${p.source}, ${status}, 'manual', ${p.scheduled_at}, ${p.tweet_url}, ${publishedAt}) RETURNING *`;
+    [row] = await sql`INSERT INTO x_posts (category, format, image, topic, text, source, status, origin, scheduled_at, tweet_url, published_at)
+      VALUES (${p.category}, ${p.format}, ${p.image}, ${p.topic}, ${p.text}, ${p.source}, ${status}, 'manual', ${p.scheduled_at}, ${p.tweet_url}, ${publishedAt}) RETURNING *`;
     await log('post_nuevo', `#${row.id} ${p.topic || p.text.slice(0, 60)}`);
   }
-  return { ...row, check: checkPost(row, (await recentPosts()).filter((r) => r.id !== row.id)), intent: intentUrl(row.text) };
+  return withExtras(row, await recentPosts());
 }
 
-/** Importa posts escritos fuera (p. ej. por una tarea semanal de Claude): JSON [{category, topic, text, source, when}]. */
+/** Huecos libres (fecha + hora del plan) desde mañana, para colocar posts importados sin fecha. */
+async function freeSlots(settings, days = 21) {
+  const first = addDays(localDay(), 1);
+  const taken = await sql`SELECT scheduled_at FROM x_posts WHERE status IN ('idea', 'draft', 'approved', 'published') AND scheduled_at >= ${madridToUtc(first, '00:00')}`;
+  const keys = new Set(taken.map((r) => `${localDay(r.scheduled_at)} ${String(localParts(r.scheduled_at).h).padStart(2, '0')}`));
+  const out = [];
+  for (let i = 0; i < days; i++) {
+    const day = addDays(first, i);
+    for (const hm of settings.slots) if (!keys.has(`${day} ${hm.slice(0, 2)}`)) out.push(madridToUtc(day, hm));
+  }
+  return out;
+}
+
+/** Importa posts escritos fuera (p. ej. por Claude): JSON [{category, format, topic, text | partes, image, source, when}].
+ *  Sin «when», cada post ocupa el siguiente hueco libre del calendario. Una idea de noticia sin texto entra como «idea». */
 export async function importPosts(raw) {
   const arr = parseJsonArray(raw);
   if (!arr || !arr.length) throw Object.assign(new Error('Pega un array JSON: [{"category":"consejos","topic":"…","text":"…"}]'), { status: 400 });
   if (arr.length > 40) throw Object.assign(new Error('Como máximo 40 posts por vez.'), { status: 400 });
-  let n = 0;
+  const settings = await getSettings();
+  const free = await freeSlots(settings);
+  let n = 0, skipped = 0;
   for (const o of arr) {
-    if (!o || !CATEGORIES[o.category] || !String(o.text || '').trim()) continue;
+    const format = FORMATS[o?.format] ? o.format : (Array.isArray(o?.partes) && o.partes.length > 1 ? 'hilo' : 'post');
+    const text = o ? joinParts(o, format) : '';
+    if (!o || !CATEGORIES[o.category] || (!text && !o.source)) { skipped++; continue; }
     const when = String(o.when || '').match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
-    await sql`INSERT INTO x_posts (category, topic, text, source, status, origin, scheduled_at)
-      VALUES (${o.category}, ${clip(String(o.topic || '').trim(), 80)}, ${clip(String(o.text), 600)}, ${clip(String(o.source || ''), 1000)},
-      'draft', 'importado', ${when ? madridToUtc(when[1], when[2]) : null})`;
+    const at = when ? madridToUtc(when[1], when[2]) : free.shift() || null;
+    await sql`INSERT INTO x_posts (category, format, image, topic, text, source, status, origin, scheduled_at)
+      VALUES (${o.category}, ${format}, ${clip(String(o.image || o.imagen || '').trim(), 300)}, ${clip(String(o.topic || o.tema || '').trim(), 80)},
+      ${text}, ${clip(String(o.source || ''), 1000)}, ${text ? 'draft' : 'idea'}, 'importado', ${at})`;
     n++;
   }
-  await log('importar', `${n} posts importados`);
-  return { imported: n };
+  await log('importar', `${n} posts importados${skipped ? `, ${skipped} no válidos` : ''}`);
+  return { imported: n, skipped };
 }
 
 // ---------- Avisos a la hora de publicar (reloj) ----------

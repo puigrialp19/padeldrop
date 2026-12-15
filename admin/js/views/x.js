@@ -16,6 +16,13 @@ const hourLabel = (iso) => new Date(iso).toLocaleTimeString('es-ES', { timeZone:
 const xLen = (t) => String(t || '').replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
 const statusId = (u) => (String(u || '').match(/(?:x|twitter)\.com\/[^/]+\/status(?:es)?\/(\d{5,25})/i) || [])[1] || '';
 const intent = (text, reply = '') => `https://x.com/intent/post?text=${encodeURIComponent(text)}${reply ? `&in_reply_to=${reply}` : ''}`;
+const partsOf = (t) => String(t || '').split(/\n\s*-{3,}\s*\n/).map((x) => x.trim()).filter(Boolean);
+/** Contador: en un hilo, cuántas partes y la más larga. */
+const lenLabel = (t) => {
+  const ls = partsOf(t).map(xLen);
+  const max = Math.max(0, ...ls);
+  return { text: ls.length > 1 ? `Hilo de ${ls.length} partes · la más larga ${max}/${MAX}` : `${ls[0] || 0}/${MAX}`, over: max > MAX };
+};
 const badge = (txt, cls) => `<span class="badge ${cls}">${esc(txt)}</span>`;
 
 export async function renderX(view, { params, isStale }) {
@@ -45,7 +52,9 @@ export async function renderX(view, { params, isStale }) {
 function postCard(p, d, focus) {
   const cat = d.categories[p.category];
   const [stLabel, stCls] = POST_STATUS[p.status] || [p.status, ''];
-  const len = xLen(p.text);
+  const len = lenLabel(p.text);
+  const parts = partsOf(p.text);
+  const fmt = d.formats?.[p.format] ? p.format : 'post';
   const warn = p.check.warnings.map((w) => `<li class="${w.level === 'block' ? 'text-critical' : 'text-muted'}">${w.level === 'block' ? '⛔' : '⚠️'} ${esc(w.msg)}</li>`).join('');
   const editable = p.status !== 'published';
   const needsSource = !!cat?.needsSource;
@@ -53,16 +62,18 @@ function postCard(p, d, focus) {
   return `<form class="card p-4 ${focus ? 'ring-4 ring-lime' : ''} ${overdue ? 'border-lime-dark' : ''}" data-post="${p.id}" id="post-${p.id}">
     <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
       ${p.scheduled_at ? `<b class="num">${esc(hourLabel(p.scheduled_at))}</b>` : '<span class="text-muted">Sin fecha</span>'}
-      ${badge(cat?.label || p.category, 'bg-black text-white')} ${badge(stLabel, stCls)}
+      ${badge(cat?.label || p.category, 'bg-black text-white')} ${fmt !== 'post' ? badge(d.formats[fmt].label, 'bg-soft text-ink') : ''} ${badge(stLabel, stCls)}
       ${overdue ? badge('¡Toca publicar!', 'bg-lime text-black') : ''}
       <span class="ml-auto text-xs text-muted">${esc(ORIGIN[p.origin] || '')}</span>
     </div>
     ${p.status === 'idea' && needsSource ? `<p class="mb-2 text-sm text-muted">Pega la noticia o el torneo (enlace y 2-3 frases de resumen) y pulsa «Escribir con IA», o escríbelo tú. Sin fuente no se puede aprobar: así no se inventa nada.</p>` : ''}
     ${p.status === 'idea' && !needsSource ? `<p class="mb-2 text-sm text-muted">Hueco libre de «${esc(cat?.label || '')}»: escríbelo tú o pulsa «Escribir con IA».</p>` : ''}
     <label class="sr-only" for="t-${p.id}">Texto del post</label>
-    <textarea class="input min-h-28 font-[inherit]" id="t-${p.id}" name="text" ${editable ? '' : 'readonly'} placeholder="Texto del post">${esc(p.text)}</textarea>
-    <div class="mt-1 flex items-center justify-between text-xs"><span class="text-muted" data-len>${len}/${MAX}</span>
+    <textarea class="input ${fmt === 'hilo' ? 'min-h-72' : 'min-h-36'} font-[inherit]" id="t-${p.id}" name="text" ${editable ? '' : 'readonly'} placeholder="Texto del post">${esc(p.text)}</textarea>
+    <div class="mt-1 flex items-center justify-between gap-2 text-xs"><span class="${len.over ? 'text-critical' : 'text-muted'}" data-len>${esc(len.text)}</span>
       ${editable ? `<button type="button" class="underline" data-act="link">Añadir enlace a la web</button>` : ''}</div>
+    ${fmt === 'hilo' && editable ? '<p class="mt-1 text-xs text-muted">Cada parte del hilo va separada por una línea con <code>---</code>.</p>' : ''}
+    ${p.image ? `<p class="mt-2 rounded-xl bg-soft px-3 py-2 text-xs"><b>📷 Foto o vídeo:</b> ${esc(p.image)}</p>` : ''}
     ${warn ? `<ul class="mt-2 space-y-1 text-xs">${warn}</ul>` : ''}
     <details class="mt-3 text-sm" ${needsSource && !p.source ? 'open' : ''}>
       <summary class="cursor-pointer text-muted">Tema, fuente y fecha</summary>
@@ -71,6 +82,8 @@ function postCard(p, d, focus) {
         <label class="text-xs text-muted">Fecha y hora (Madrid)<input class="input mt-1" type="datetime-local" name="when" value="${esc(madrid(p.scheduled_at))}"></label>
         <label class="text-xs text-muted sm:col-span-2">Fuente ${needsSource ? '(obligatoria)' : '(opcional)'}<textarea class="input mt-1" name="source" rows="2" placeholder="Enlace y resumen de la noticia o el torneo">${esc(p.source)}</textarea></label>
         <label class="text-xs text-muted">Categoría<select class="input mt-1" name="category">${Object.entries(d.categories).map(([k, c]) => `<option value="${k}"${k === p.category ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+        <label class="text-xs text-muted">Formato<select class="input mt-1" name="format">${Object.entries(d.formats || { post: { label: 'Post' } }).map(([k, c]) => `<option value="${k}"${k === fmt ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+        <label class="text-xs text-muted sm:col-span-2">Idea de foto o vídeo (opcional)<input class="input mt-1" name="image" value="${esc(p.image || '')}" maxlength="300"></label>
       </div>
     </details>
     ${p.status === 'published' ? `
@@ -81,8 +94,8 @@ function postCard(p, d, focus) {
       <p class="mt-2 text-xs text-muted">${p.tweet_url ? `<a class="underline" href="${esc(p.tweet_url)}" target="_blank" rel="noopener">Ver el post en X</a> · ` : ''}Los datos los ves en X, en las estadísticas del post. Con ellos el plan aprende qué funciona.</p>` : ''}
     <div class="mt-3 flex flex-wrap gap-2">
       ${p.status === 'approved' ? `
-        <a class="btn-primary" data-act="open" href="${esc(intent(p.text))}" target="_blank" rel="noopener">Abrir en X para publicar</a>
-        <button type="button" class="btn-ghost" data-act="copy">Copiar texto</button>
+        <a class="btn-primary" data-act="open" href="${esc(intent(parts[0] || ''))}" target="_blank" rel="noopener">${parts.length > 1 ? 'Abrir en X (parte 1)' : 'Abrir en X para publicar'}</a>
+        ${parts.length > 1 ? parts.slice(1).map((_, i) => `<button type="button" class="btn-ghost" data-act="copy" data-part="${i + 1}">Copiar parte ${i + 2}</button>`).join('') : '<button type="button" class="btn-ghost" data-act="copy">Copiar texto</button>'}
         <button type="button" class="btn-ghost" data-act="published">Ya está publicado</button>
         <button type="button" class="btn-ghost" data-act="draft">Volver a borrador</button>` : ''}
       ${p.status === 'idea' || p.status === 'draft' ? `
@@ -91,6 +104,7 @@ function postCard(p, d, focus) {
         ${d.stats.ai.enabled ? `<button type="button" class="btn-ghost" data-act="rewrite">${p.text ? 'Otra versión con IA' : 'Escribir con IA'}</button>` : ''}` : ''}
       ${p.status !== 'published' ? `<button type="button" class="btn-ghost text-critical" data-act="discard">Descartar</button>` : ''}
     </div>
+    ${p.status === 'approved' && parts.length > 1 ? '<p class="mt-2 text-xs text-muted">Hilo: abre la parte 1 en X, toca «+» debajo del texto para añadir otra parte y pega la siguiente. Al final, «Publicar todo».</p>' : ''}
     ${p.status === 'approved' ? `<div class="mt-3 hidden gap-2 rounded-xl bg-soft p-3" data-pubbox>
       <label class="text-xs text-muted">Enlace del post publicado (opcional)<input class="input mt-1" name="tweet_url" placeholder="https://x.com/rallyboxpadel/status/…"></label>
       <div><button type="button" class="btn-primary" data-act="confirm-pub">Marcar como publicado</button></div></div>` : ''}
@@ -144,12 +158,12 @@ function tabCalendar(el, d, params, rerender) {
     const openA = form.querySelector('[data-act=open]');
     const fields = () => {
       const f = new FormData(form);
-      return { text: f.get('text'), topic: f.get('topic'), source: f.get('source'), category: f.get('category'), scheduled_at: f.get('when') || null };
+      return { text: f.get('text'), topic: f.get('topic'), source: f.get('source'), category: f.get('category'), format: f.get('format'), image: f.get('image'), scheduled_at: f.get('when') || null };
     };
     ta.addEventListener('input', () => {
-      const n = xLen(ta.value);
-      lenEl.textContent = `${n}/${MAX}`; lenEl.classList.toggle('text-critical', n > MAX);
-      if (openA) openA.href = intent(ta.value);
+      const l = lenLabel(ta.value);
+      lenEl.textContent = l.text; lenEl.classList.toggle('text-critical', l.over); lenEl.classList.toggle('text-muted', !l.over);
+      if (openA) openA.href = intent(partsOf(ta.value)[0] || '');
     });
     form.addEventListener('submit', (e) => e.preventDefault());
     const run = async (patch, msg) => {
@@ -164,7 +178,7 @@ function tabCalendar(el, d, params, rerender) {
         if (!ta.value.includes(url)) { ta.value = `${ta.value.trim()}\n\n${url}`; ta.dispatchEvent(new Event('input')); }
         return;
       }
-      if (act === 'copy') { try { await navigator.clipboard.writeText(ta.value); toast('Texto copiado.'); } catch { toast('No se ha podido copiar.', true); } return; }
+      if (act === 'copy') { try { const ps = partsOf(ta.value); await navigator.clipboard.writeText(b.dataset.part ? ps[+b.dataset.part] || '' : ta.value); toast(b.dataset.part ? `Parte ${+b.dataset.part + 1} copiada.` : 'Texto copiado.'); } catch { toast('No se ha podido copiar.', true); } return; }
       if (act === 'save') return run(fields(), 'Guardado.');
       if (act === 'approve') return run({ ...fields(), status: 'approved' }, 'Aprobado. Te avisaremos a la hora de publicar.');
       if (act === 'draft') return run({ status: 'draft' });
@@ -372,7 +386,7 @@ function tabSettings(el, d, params, rerender) {
     </form>
     <form class="card grid gap-3 p-5" id="x-import">
       <h2 class="font-display text-xl font-extrabold uppercase">Importar posts</h2>
-      <p class="text-sm text-muted">Para posts escritos fuera (por ejemplo, por una tarea semanal de Claude con noticias y torneos reales). Formato: <code>[{"category":"noticias","topic":"…","text":"…","source":"enlace","when":"2027-01-12 09:00"}]</code>. Entran como borradores.</p>
+      <p class="text-sm text-muted">Para posts escritos fuera (por ejemplo, por una tarea semanal de Claude con noticias y torneos reales). Formato: <code>[{"category":"noticias","format":"post","topic":"…","text":"…","source":"enlace","image":"idea de foto"}]</code>; un hilo lleva <code>"partes":["…","…"]</code> en vez de <code>text</code>. Con <code>"when":"2027-01-12 09:00"</code> va a esa hora; sin él, ocupa el siguiente hueco libre del calendario. Entran como borradores.</p>
       <textarea class="input font-mono text-xs" name="text" rows="5"></textarea>
       <div><button class="btn-ghost" type="submit">Importar</button></div>
     </form>`;
@@ -390,6 +404,6 @@ function tabSettings(el, d, params, rerender) {
   });
   el.querySelector('#x-import').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { const r = await api.xImport(new FormData(e.target).get('text')); toast(`${r.imported} posts importados como borradores.`); location.hash = '#/x?tab=calendario'; } catch (err) { toast(err.message, true); }
+    try { const r = await api.xImport(new FormData(e.target).get('text')); toast(`${r.imported} posts importados como borradores${r.skipped ? ` (${r.skipped} no válidos)` : ''}.`); location.hash = '#/x?tab=calendario'; } catch (err) { toast(err.message, true); }
   });
 }

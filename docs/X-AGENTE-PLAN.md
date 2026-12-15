@@ -45,6 +45,11 @@ Fecha: 15/12/2026. Todavía no hay nada programado ni publicado. Este documento 
   - Avisa si un texto habla de patrocinios, si menciona cuentas o si se parece a otro post.
   - Cada post tiene como máximo 280 caracteres.
   - El agente deja siempre 4.000 neuronas del cupo diario de IA para el chat de la web.
+- **Posts más trabajados (15/12/2026):**
+  - Formatos: post, lista, hilo (partes separadas por `---`, con «Copiar parte N») y pregunta, más una idea de foto o vídeo para cada post.
+  - La IA recibe una guía de estilo (gancho en la primera línea, detalles concretos, remate), 4 ejemplos del nivel buscado, la época del año en Lleida y el día de publicación.
+  - Banco propio reescrito: 31 posts en `server/services/x-bank.js`.
+  - Importar sin fecha: cada post ocupa el siguiente hueco libre. Los posts de la semana escritos por Claude con noticias reales están en `docs/x-posts/AAAA-MM-DD.json`.
 - **El plan aprende:** con 3 o más posts medidos en al menos 3 categorías, el reparto de la semana se ajusta solo.
 
 ---
