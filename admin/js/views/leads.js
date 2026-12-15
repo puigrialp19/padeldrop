@@ -23,6 +23,12 @@ export async function renderLeads(view, { params, isStale }) {
   const byRef = {};
   d.stats.events.filter((e) => e.ref.startsWith('club-')).forEach((e) => { (byRef[e.ref] ||= {})[e.name] = e.n; });
   const subsByRef = Object.fromEntries(d.stats.subs.map((s) => [s.ref, s.n]));
+  // Campañas y enlaces etiquetados (?ref=meta-…, ?ref=compartir…): todo origen que no sea un club
+  const isCampaign = (r) => r && !r.startsWith('club-') && !r.startsWith('qr-') && !r.startsWith('lista-') && r !== 'manual';
+  const byCampaign = {};
+  d.stats.events.filter((e) => isCampaign(e.ref)).forEach((e) => { (byCampaign[e.ref] ||= {})[e.name] = e.n; });
+  d.stats.subs.filter((s) => isCampaign(s.ref)).forEach((s) => { byCampaign[s.ref] ||= {}; });
+  const campaigns = Object.keys(byCampaign).sort((a, b) => (subsByRef[b] || 0) - (subsByRef[a] || 0) || (byCampaign[b].view_packs || 0) - (byCampaign[a].view_packs || 0));
 
   box.innerHTML = `
     <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Periodo">
@@ -53,6 +59,16 @@ export async function renderLeads(view, { params, isStale }) {
           <td class="py-3 pr-3 num">${int(byRef[c.ref]?.club_qr_visit)}</td><td class="py-3 pr-3 num">${int(byRef[c.ref]?.club_code_used)}</td>
           <td class="py-3 num">${int(subsByRef[c.ref])}</td></tr>`).join('')}</tbody></table></div>
       <p class="mt-3 text-xs text-muted">Para imprimir el cartel con QR de un club, ve a «Material para clubs» y usa su URL.</p>
+    </section>
+    <section class="card mb-6 p-5">
+      <h2 class="mb-1 font-display text-xl font-extrabold uppercase">Campañas y anuncios</h2>
+      <p class="mb-4 text-sm text-muted">Enlaces con <code>?ref=</code> que no son de un club (por ejemplo, los anuncios de Meta: <code>meta-…</code>). Recuento anónimo de ${days} días; las suscripciones son todas las que han llegado por ese enlace.</p>
+      ${campaigns.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Origen</th><th class="py-2 pr-3">Ven los packs</th><th class="py-2 pr-3">Eligen un pack</th><th class="py-2 pr-3">Van a pagar</th><th class="py-2">Suscripciones</th></tr></thead>
+        <tbody>${campaigns.map((r) => `<tr class="border-t border-line">
+          <td class="py-3 pr-3 font-semibold">${esc(r)}</td><td class="py-3 pr-3 num">${int(byCampaign[r].view_packs)}</td><td class="py-3 pr-3 num">${int(byCampaign[r].select_pack)}</td>
+          <td class="py-3 pr-3 num">${int(byCampaign[r].begin_checkout)}</td><td class="py-3 num font-semibold">${int(subsByRef[r])}</td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="text-sm text-muted">Todavía no hay visitas desde enlaces de campaña.</p>'}
     </section>
     <section class="card p-5">
       <h2 class="mb-4 font-display text-xl font-extrabold uppercase">Embudo de la web (${days} días)</h2>
