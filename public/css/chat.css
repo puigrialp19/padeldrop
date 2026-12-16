@@ -81,3 +81,6 @@
 .has-cur .pdc-panel textarea{cursor:text}
 .has-cur .pdc-panel a,.has-cur .pdc-panel button,.has-cur .pdc-launch,.has-cur .pdc-panel a *,.has-cur .pdc-panel button *{cursor:pointer}
 body:has(.pdc-panel:hover) .cur,body:has(.pdc-launch:hover) .cur{display:none!important}
+
+/* Oculto en la primera pantalla de la portada; al quitar la clase vuelve a sonar la animación de entrada */
+.pdc-launch.pdc-wait{animation:none;opacity:0;visibility:hidden;pointer-events:none}

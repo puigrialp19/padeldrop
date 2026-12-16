@@ -200,6 +200,11 @@
     launch.title = '¿Dudas? Pregúntame';
     launch.addEventListener('click', function () { toggle(!(panel && panel.classList.contains('open'))); });
     document.body.appendChild(launch);
+    // En páginas con portada (.hero), el botón no aparece en la primera pantalla para no tapar los botones principales.
+    if (document.querySelector('.hero')) {
+      var wait = function () { launch.classList.toggle('pdc-wait', scrollY < innerHeight * 0.6 && !(panel && panel.classList.contains('open'))); };
+      addEventListener('scroll', wait, { passive: true }); wait();
+    }
   }
 
   // El estilo se carga después de la página; el botón aparece cuando está listo
