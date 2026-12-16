@@ -3,11 +3,14 @@ import { esc, int, date, pageHeader, loading, errorBox, toast } from '../ui.js';
 
 // Clubs interesados (formulario de /clubes) y medición por origen: qué clubs y QR traen visitas y suscripciones.
 const STATUS = { new: 'Nuevo', contacted: 'Contactado', won: 'Colabora', lost: 'Descartado' };
+const PREF = { call: 'Llamada', whatsapp: 'WhatsApp', visit: 'Presentación en el club', email: 'Correo' };
+const pct = (a, b) => (b ? `${Math.round((a / b) * 1000) / 10} %` : '—');
 const EVENT = {
   view_packs: 'Ven los packs', select_pack: 'Eligen un pack', begin_checkout: 'Van a pagar', purchase: 'Suscripciones pagadas',
   whatsapp_click: 'Clics en WhatsApp', clubs_page_view: 'Visitas a /clubes', club_form_submit: 'Formularios de clubs',
   club_qr_visit: 'Visitas por QR de club', club_code_used: 'Códigos de club usados', recommender_result: 'Usan el recomendador',
-  share_click: 'Comparten la web',
+  share_click: 'Comparten la web', players_page_view: 'Visitas a «RALLYBOX en mi club»', club_proposal: 'Propuestas de jugadores',
+  proposal_share: 'Pasan el mensaje del club', club_calc_use: 'Usan la calculadora de clubes',
 };
 
 export async function renderLeads(view, { params, isStale }) {
@@ -37,16 +40,50 @@ export async function renderLeads(view, { params, isStale }) {
     <section class="card mb-6 p-5">
       <h2 class="mb-4 font-display text-xl font-extrabold uppercase">Solicitudes de clubs (${int(d.leads.length)})</h2>
       ${d.leads.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
-        <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3">Club</th><th class="py-2 pr-3">Contacto</th><th class="py-2 pr-3">Pistas</th><th class="py-2 pr-3">Mensaje</th><th class="py-2">Estado</th></tr></thead>
+        <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3">Club</th><th class="py-2 pr-3">Contacto</th><th class="py-2 pr-3">Prefiere</th><th class="py-2 pr-3">Pistas</th><th class="py-2 pr-3">Mensaje</th><th class="py-2">Estado</th></tr></thead>
         <tbody>${d.leads.map((l) => `<tr class="border-t border-line align-top">
           <td class="py-3 pr-3 whitespace-nowrap">${esc(date(l.created_at))}</td>
-          <td class="py-3 pr-3"><b>${esc(l.club_name)}</b><br><span class="text-muted">${esc(l.city)}</span></td>
-          <td class="py-3 pr-3">${esc(l.contact)}<br><a class="underline" href="tel:${esc(l.phone.replace(/[^+\d]/g, ''))}">${esc(l.phone)}</a><br><a class="underline" href="mailto:${esc(l.email)}">${esc(l.email)}</a></td>
+          <td class="py-3 pr-3"><b>${esc(l.club_name)}</b><br><span class="text-muted">${esc(l.city) || '—'}</span></td>
+          <td class="py-3 pr-3">${esc(l.contact)}<br><a class="underline" href="tel:${esc(l.phone.replace(/[^+\d]/g, ''))}">${esc(l.phone)}</a><br>${l.email ? `<a class="underline" href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}</td>
+          <td class="py-3 pr-3">${esc(PREF[l.preferred] || '—')}</td>
           <td class="py-3 pr-3 num">${l.courts ?? '—'}</td>
           <td class="py-3 pr-3 max-w-xs">${esc(l.message) || '<span class="text-muted">—</span>'}</td>
           <td class="py-3"><label class="sr-only" for="ls-${l.id}">Estado</label><select class="input w-auto" id="ls-${l.id}" data-lead="${l.id}">
             ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === l.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
         </tr>`).join('')}</tbody></table></div>` : '<p class="text-sm text-muted">Todavía no ha llegado ninguna solicitud.</p>'}
+    </section>
+    <section class="card mb-6 p-5">
+      <h2 class="mb-1 font-display text-xl font-extrabold uppercase">Embudos de captación (${days} días)</h2>
+      <p class="mb-4 text-sm text-muted">Clubs: de cada 100 visitas a /clubes, cuántas acaban en formulario. Jugadores: de cada 100 visitas a «RALLYBOX en mi club», cuántas proponen su club.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl bg-soft p-4"><p class="text-xs uppercase text-muted">Clubs</p>
+          <p class="mt-1 text-sm">${int(totals.clubs_page_view)} visitas → ${int(totals.club_calc_use)} usan la calculadora → <b>${int(totals.club_form_submit)} formularios</b></p>
+          <p class="num mt-2 font-display text-3xl font-extrabold">${pct(totals.club_form_submit || 0, totals.clubs_page_view || 0)}</p>
+          <p class="text-xs text-muted">Formularios ÷ visitas. Clubs ganados (estado «Colabora»): ${int(d.leads.filter((l) => l.status === 'won').length)} de ${int(d.leads.length)} solicitudes (${pct(d.leads.filter((l) => l.status === 'won').length, d.leads.length)}).</p></div>
+        <div class="rounded-xl bg-soft p-4"><p class="text-xs uppercase text-muted">Jugadores</p>
+          <p class="mt-1 text-sm">${int(totals.players_page_view)} visitas → <b>${int(totals.club_proposal)} propuestas</b> → ${int(totals.proposal_share)} mensajes compartidos</p>
+          <p class="num mt-2 font-display text-3xl font-extrabold">${pct(totals.club_proposal || 0, totals.players_page_view || 0)}</p>
+          <p class="text-xs text-muted">Propuestas ÷ visitas.</p></div>
+      </div>
+    </section>
+    <section class="card mb-6 p-5">
+      <h2 class="mb-1 font-display text-xl font-extrabold uppercase">Clubs que piden los jugadores (${int(d.proposals.clubs.length)})</h2>
+      <p class="mb-4 text-sm text-muted">Propuestas de rallybox.es/rallybox-en-mi-club, agrupadas por club (todas las fechas). Al club solo se le dice cuántos jugadores lo piden, nunca quién.</p>
+      ${d.proposals.clubs.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Club</th><th class="py-2 pr-3">Propuestas</th><th class="py-2 pr-3">De gente del club</th><th class="py-2 pr-3">Quieren aviso</th><th class="py-2">Última</th></tr></thead>
+        <tbody>${d.proposals.clubs.map((c) => `<tr class="border-t border-line">
+          <td class="py-3 pr-3"><b>${esc(c.club_name)}</b><br><span class="text-muted">${esc(c.city)}</span></td>
+          <td class="py-3 pr-3 num font-semibold">${int(c.total)}</td><td class="py-3 pr-3 num">${int(c.staff)}</td>
+          <td class="py-3 pr-3 num">${int(c.emails)}</td><td class="py-3 whitespace-nowrap">${esc(date(c.last))}</td></tr>`).join('')}</tbody></table></div>
+        <details class="mt-4"><summary class="cursor-pointer text-sm font-semibold">Ver las últimas propuestas una a una</summary>
+          <div class="overflow-x-auto"><table class="mt-3 w-full text-left text-sm">
+          <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3">Club escrito</th><th class="py-2 pr-3">Quién</th><th class="py-2 pr-3">Aviso a</th><th class="py-2">Origen</th></tr></thead>
+          <tbody>${d.proposals.recent.map((p) => `<tr class="border-t border-line">
+            <td class="py-2 pr-3 whitespace-nowrap">${esc(date(p.created_at))}</td><td class="py-2 pr-3">${esc(p.club_name)} <span class="text-muted">(${esc(p.city)})</span></td>
+            <td class="py-2 pr-3">${esc(p.name) || '<span class="text-muted">—</span>'} · ${p.relation === 'staff' ? 'del club' : 'jugador'}</td>
+            <td class="py-2 pr-3">${p.email ? `<a class="underline" href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '<span class="text-muted">—</span>'}</td>
+            <td class="py-2">${esc(p.source) || '<span class="text-muted">directo</span>'}</td></tr>`).join('')}</tbody></table></div></details>`
+        : '<p class="text-sm text-muted">Todavía no ha propuesto ningún club ningún jugador.</p>'}
     </section>
     <section class="card mb-6 p-5">
       <h2 class="mb-1 font-display text-xl font-extrabold uppercase">Clubs colaboradores</h2>

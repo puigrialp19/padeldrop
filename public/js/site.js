@@ -56,6 +56,7 @@
     seen.observe(packs);
   }
   if (location.pathname === '/clubes' || location.pathname === '/clubes.html') track('clubs_page_view');
+  if (/^\/rallybox-en-mi-club(\.html)?$/.test(location.pathname)) track('players_page_view');
 
   /* ---------- Acordeón: <details> con apertura animada (accesible por teclado de serie) ---------- */
   $$('.acc details').forEach(function (d) {

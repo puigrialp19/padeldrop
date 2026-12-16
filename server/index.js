@@ -16,7 +16,7 @@ import { visitRouter, liveRouter } from './routes/live.js';
 import { initLive } from './services/live.js';
 import { chatRouter, chatAdminRouter } from './routes/chat.js';
 import { initChat } from './services/assistant.js';
-import { clubLeadRouter, eventRouter, clubLanding, leadsAdminRouter, activityAdminRouter } from './routes/clubs.js';
+import { clubLeadRouter, proposalRouter, eventRouter, clubLanding, leadsAdminRouter, activityAdminRouter } from './routes/clubs.js';
 import { initLeads } from './services/leads.js';
 import { profitRouter } from './routes/profit.js';
 import { initProfit } from './services/profit.js';
@@ -83,6 +83,7 @@ app.use('/api/chat', noStore, chatRouter);
 
 // 1d) Formulario de colaboración de clubs y recuento anónimo de eventos de la web.
 app.use('/api/club-leads', noStore, clubLeadRouter);
+app.use('/api/club-proposals', noStore, proposalRouter);
 app.use('/api/event', noStore, eventRouter);
 
 // 2) API del panel (JSON, solo administradores).

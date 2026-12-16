@@ -43,6 +43,14 @@ export function syncPrices(root) {
   });
   fs.writeFileSync(file, html);
 
+  // Otras páginas con precios en elementos data-p (calculadora de /clubes y página para jugadores)
+  for (const extra of ['clubes.html', 'rallybox-en-mi-club.html']) {
+    const f = path.join(pub, extra);
+    if (!fs.existsSync(f)) continue;
+    const h = fs.readFileSync(f, 'utf8');
+    fs.writeFileSync(f, h.replace(/(<(\w+)\b[^>]*\sdata-p="([\w-]+)"[^>]*>)[^<]*(<\/\2>)/g, (m, open, tag, k, close) => (val[k] ? open + val[k] + close : m)));
+  }
+
   const cfgFile = path.join(pub, 'js', 'config.js');
   let js = fs.readFileSync(cfgFile, 'utf8');
   for (const p of pr.packs) js = js.replace(new RegExp(`(\\{id:"${p.slug}"[^}]*?price:)[\\d.]+`), `$1${p.cents / 100}`);

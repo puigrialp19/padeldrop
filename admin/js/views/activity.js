@@ -21,6 +21,7 @@ const I = {
 const EV = {
   purchase: { t: 'Nueva suscripción pagada', i: I.check, c: 'bg-good text-white', big: true },
   club_form_submit: { t: 'Un club ha rellenado el formulario', i: I.club, c: 'bg-lime text-black', big: true },
+  club_proposal: { t: 'Un jugador propone su club', i: I.club, c: 'bg-lime text-black', big: true },
   begin_checkout: { t: 'Ha ido a pagar', i: I.card, c: 'bg-warning text-black', big: true },
   whatsapp_click: { t: 'Ha abierto WhatsApp', i: I.chat, c: 'bg-[#25d366] text-white', big: true },
   select_pack: { t: 'Ha elegido un pack', i: I.cart, c: 'bg-ink text-page' },
@@ -30,6 +31,9 @@ const EV = {
   view_packs: { t: 'Ha visto los packs', i: I.eye, c: 'bg-soft text-ink' },
   clubs_page_view: { t: 'Ha visitado la página para clubs', i: I.page, c: 'bg-soft text-ink' },
   share_click: { t: 'Ha compartido la web', i: I.share, c: 'bg-soft text-ink' },
+  proposal_share: { t: 'Ha pasado el mensaje de RALLYBOX para su club', i: I.share, c: 'bg-ink text-page' },
+  players_page_view: { t: 'Ha visitado la página «RALLYBOX en mi club»', i: I.page, c: 'bg-soft text-ink' },
+  club_calc_use: { t: 'Ha usado la calculadora de clubes', i: I.spark, c: 'bg-soft text-ink' },
 };
 const KPI = [
   ['view_packs', 'Ven los packs'], ['select_pack', 'Eligen pack'], ['begin_checkout', 'Van a pagar'],
