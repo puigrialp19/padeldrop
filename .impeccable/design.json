@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T12:00:00Z",
+  "title": "Design System: RALLYBOX",
+  "extensions": {
+    "colorMeta": {
+      "lime": { "role": "primary", "displayName": "Lima de bola", "canonical": "#c6ff00", "tonalRamp": ["#2a3600", "#3f5200", "#5c7a00", "#86b000", "#a8dc00", "#c6ff00", "#dcff66", "#f1ffc2"] },
+      "lime-ink": { "role": "primary", "displayName": "Lima de bola oscuro", "canonical": "#5c7a00" },
+      "lime-soft": { "role": "primary", "displayName": "Halo lima", "canonical": "rgba(198,255,0,.14)" },
+      "ink": { "role": "neutral", "displayName": "Negro de pista", "canonical": "#0a0a0a", "tonalRamp": ["#0a0a0a", "#121312", "#1b1c1a", "#262725", "#5c5d57", "#a6a7a1", "#e3e4dd", "#f3f3ee"] },
+      "ink-raised": { "role": "neutral", "displayName": "Negro de tarjeta", "canonical": "#121312" },
+      "ink-control": { "role": "neutral", "displayName": "Negro de control", "canonical": "#1b1c1a" },
+      "paper": { "role": "neutral", "displayName": "Papel", "canonical": "#f3f3ee" },
+      "white": { "role": "neutral", "displayName": "Blanco", "canonical": "#ffffff" },
+      "muted": { "role": "neutral", "displayName": "Gris texto", "canonical": "#5c5d57" },
+      "muted-on-ink": { "role": "neutral", "displayName": "Gris sobre negro", "canonical": "#a6a7a1" },
+      "line": { "role": "neutral", "displayName": "Línea", "canonical": "#e3e4dd" },
+      "line-on-ink": { "role": "neutral", "displayName": "Línea sobre negro", "canonical": "#262725" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Titular principal de portada." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de sección." },
+      "title": { "displayName": "Title", "purpose": "Títulos de tarjetas y bloques." },
+      "lead": { "displayName": "Lead", "purpose": "Entradilla bajo titulares." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido." },
+      "label": { "displayName": "Label", "purpose": "Antetítulos de sección en mayúsculas." },
+      "button": { "displayName": "Button", "purpose": "Texto de botones en mayúsculas." }
+    },
+    "shadows": [
+      { "name": "ambient-low", "value": "0 1px 2px rgba(10,12,8,.04), 0 8px 24px -12px rgba(10,12,8,.12)", "purpose": "Tarjetas y elementos sobre fondo claro." },
+      { "name": "ambient-high", "value": "0 2px 6px rgba(10,12,8,.04), 0 30px 60px -28px rgba(10,12,8,.28)", "purpose": "Paneles y formularios destacados." },
+      { "name": "lime-glow", "value": "0 28px 60px -24px rgba(198,255,0,.45)", "purpose": "Solo el plan destacado." },
+      { "name": "badge", "value": "0 6px 18px rgba(10,10,10,.22)", "purpose": "Insignia sobre el plan destacado." },
+      { "name": "focus-field", "value": "0 0 0 4px rgba(198,255,0,.14)", "purpose": "Halo de foco de campos." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.22,.61,.36,1)", "purpose": "Transiciones de color y estado (0.3s)." },
+      { "name": "ease-out", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Desplazamientos y entradas (0.35–0.55s)." }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "420px" },
+      { "name": "sm", "value": "560px" },
+      { "name": "md", "value": "820px" },
+      { "name": "lg", "value": "900px" },
+      { "name": "xl", "value": "980px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal: cápsula lima con círculo de flecha.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Suscribirme<span class=\"ds-bi\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:14px;min-height:54px;padding:8px 10px 8px 26px;border:2px solid #c6ff00;border-radius:999px;background:#c6ff00;color:#0a0a0a;font:700 15px/1.1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:transform .3s cubic-bezier(.22,.61,.36,1)}.ds-bi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0a0a0a;color:#c6ff00}.ds-bi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ds-btn:hover .ds-bi svg{transform:translateX(3px)}.ds-btn:focus-visible{outline:3px solid #c6ff00;outline-offset:3px}.ds-btn:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Variante oscura sobre fondos claros o lima.",
+      "html": "<a class=\"ds-btn-dark\" href=\"#\">Ver packs<span class=\"ds-bi-d\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a>",
+      "css": ".ds-btn-dark{display:inline-flex;align-items:center;gap:14px;min-height:54px;padding:8px 10px 8px 26px;border:2px solid #0a0a0a;border-radius:999px;background:#0a0a0a;color:#c6ff00;font:700 15px/1.1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;transition:background .3s}.ds-btn-dark:hover{background:#1d1f1b}.ds-bi-d{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#c6ff00;color:#0a0a0a}.ds-bi-d svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.ds-btn-dark:focus-visible{outline:3px solid #c6ff00;outline-offset:3px}.ds-btn-dark:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Plan Card",
+      "kind": "card",
+      "refersTo": "plan-card",
+      "description": "Tarjeta de pack sobre negro de pista.",
+      "html": "<div class=\"ds-plan\"><small>Pack básico</small><h3>START</h3><ul><li>1 bote HEAD</li><li>2 grips</li></ul><div class=\"ds-price\"><strong>9,90 €</strong><span>/mes · IVA incluido</span></div></div>",
+      "css": ".ds-plan{display:flex;flex-direction:column;padding:34px 30px 30px;border-radius:32px;background:#121312;border:1px solid #262725;color:#fff;font:400 15px/1.6 Inter,system-ui,sans-serif;transition:transform .5s cubic-bezier(.16,1,.3,1)}.ds-plan:hover{transform:translateY(-6px)}.ds-plan small{font:700 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#a6a7a1}.ds-plan h3{margin:8px 0 0;font:800 64px/.85 'Barlow Condensed','Arial Narrow',Impact,sans-serif;text-transform:uppercase}.ds-plan ul{list-style:none;padding:0;margin:20px 0}.ds-plan li::before{content:'✓';display:inline-grid;place-items:center;width:18px;height:18px;margin-right:10px;border-radius:50%;background:#c6ff00;color:#0a0a0a;font-size:11px;font-weight:800}.ds-price{padding-top:20px;border-top:1px solid #262725}.ds-price strong{font:800 60px/.9 'Barlow Condensed','Arial Narrow',Impact,sans-serif}.ds-price span{margin-left:8px;font-size:14px;color:#a6a7a1}"
+    },
+    {
+      "name": "Featured Plan Card",
+      "kind": "card",
+      "refersTo": "plan-card-featured",
+      "description": "Plan recomendado: lima, elevado y con brillo.",
+      "html": "<div class=\"ds-plan-f\"><span class=\"ds-badge\">Más elegido</span><h3>PLAYER</h3><div class=\"ds-price-f\"><strong>14,90 €</strong><span>/mes · IVA incluido</span></div></div>",
+      "css": ".ds-plan-f{display:flex;flex-direction:column;padding:34px 30px 30px;border-radius:32px;background:#c6ff00;color:#0a0a0a;box-shadow:0 28px 60px -24px rgba(198,255,0,.45);transform:translateY(-12px);transition:transform .5s cubic-bezier(.16,1,.3,1);font-family:Inter,system-ui,sans-serif}.ds-plan-f:hover{transform:translateY(-18px)}.ds-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:#0a0a0a;color:#c6ff00;font:800 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 6px 18px rgba(10,10,10,.22)}.ds-plan-f h3{margin:14px 0 0;font:800 64px/.85 'Barlow Condensed','Arial Narrow',Impact,sans-serif}.ds-price-f{margin-top:24px;padding-top:20px;border-top:1px solid rgba(10,10,10,.2)}.ds-price-f strong{font:800 60px/.9 'Barlow Condensed','Arial Narrow',Impact,sans-serif}.ds-price-f span{margin-left:8px;font-size:14px;color:#3b4a00}"
+    },
+    {
+      "name": "Option Tile",
+      "kind": "custom",
+      "refersTo": "option-tile",
+      "description": "Casilla para elegir frecuencia o envío; la seleccionada pasa a negro.",
+      "html": "<label class=\"ds-opt\"><input type=\"radio\" name=\"f\" checked><span><b>1</b><small>Cada mes</small></span></label><label class=\"ds-opt\"><input type=\"radio\" name=\"f\"><span><b>2</b><small>Cada 2 meses</small></span></label>",
+      "css": ".ds-opt{display:inline-block;width:140px;margin-right:10px;cursor:pointer;font-family:Inter,system-ui,sans-serif}.ds-opt input{position:absolute;opacity:0}.ds-opt span{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:118px;padding:16px;border-radius:20px;border:2px solid #e3e4dd;background:#fff;color:#0a0a0a;transition:border-color .25s,background .25s}.ds-opt span b{font:800 54px/.8 'Barlow Condensed','Arial Narrow',Impact,sans-serif}.ds-opt span small{font-size:13px;font-weight:600;color:#5c5d57}.ds-opt:hover span{border-color:#0a0a0a}.ds-opt input:checked+span{background:#0a0a0a;border-color:#0a0a0a;color:#fff}.ds-opt input:checked+span b{color:#c6ff00}.ds-opt input:checked+span small{color:#a6a7a1}.ds-opt input:focus-visible+span{outline:3px solid #c6ff00;outline-offset:3px}"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo de formulario con halo lima al enfocar.",
+      "html": "<input class=\"ds-input\" type=\"email\" placeholder=\"tu@correo.com\">",
+      "css": ".ds-input{width:100%;min-height:54px;border:1.5px solid #e3e4dd;border-radius:14px;padding:14px 16px;font:500 16px/1.4 Inter,system-ui,sans-serif;background:#fff;color:#0a0a0a;transition:border-color .2s,box-shadow .2s}.ds-input:hover{border-color:#a6a7a1}.ds-input:focus,.ds-input:focus-visible{outline:none;border-color:#0a0a0a;box-shadow:0 0 0 4px rgba(198,255,0,.14)}"
+    },
+    {
+      "name": "Section Kicker",
+      "kind": "custom",
+      "refersTo": "label",
+      "description": "Antetítulo con raya lima.",
+      "html": "<p class=\"ds-kicker\">Cómo funciona</p>",
+      "css": ".ds-kicker{display:flex;align-items:center;gap:12px;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5c5d57}.ds-kicker::before{content:'';width:34px;height:3px;border-radius:3px;background:#c6ff00}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Selector en cápsula sobre negro.",
+      "html": "<div class=\"ds-seg\"><button class=\"on\">Mensual</button><button>Bimestral</button></div>",
+      "css": ".ds-seg{display:inline-flex;padding:5px;border-radius:999px;background:#1b1c1a;border:1px solid #262725;gap:4px}.ds-seg button{border:0;border-radius:999px;padding:10px 18px;background:transparent;color:#a6a7a1;font:700 13px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}.ds-seg button:hover{color:#fff}.ds-seg button.on{background:#c6ff00;color:#0a0a0a}.ds-seg button:focus-visible{outline:3px solid #c6ff00;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La pista de noche",
+    "overview": "RALLYBOX se ve como una pista de pádel cubierta, de noche y con los focos encendidos: un negro profundo de fondo, el lima de una bola nueva que destaca por encima de todo y las líneas de la pista (red, cuadros de saque, cristal) como dibujo de fondo. Es enérgica y deportiva, pero ordenada. Cada pantalla tiene una cosa que brilla, y casi siempre es el precio o el botón para suscribirse.\n\nLos titulares son grandes, en mayúsculas condensadas, como los números de un marcador. El texto que se lee va en Inter, tranquilo y legible. Las secciones alternan negro de pista, papel claro y, en momentos puntuales, una banda entera en lima. Todo se ve sin JavaScript: el movimiento es un extra que se activa con la clase `.js` y respeta la opción de «reducir movimiento».\n\nHay dos cosas que se rechazan siempre: **el aspecto de tienda genérica** (plantilla de e-commerce con fondo blanco y banners de oferta) y **los colores de otras marcas** (otros verdes o los colores de HEAD, Bullpadel y demás).",
+    "keyCharacteristics": [
+      "Negro de pista con el lima de bola como único acento.",
+      "Titulares condensados en mayúsculas, con el interlineado muy apretado.",
+      "Las líneas de una pista de pádel como motivo gráfico propio.",
+      "Botones en forma de cápsula, con un círculo de flecha a la derecha.",
+      "Tarjetas muy redondeadas; el plan destacado va en lima y elevado."
+    ],
+    "rules": [
+      { "name": "The One Ball Rule", "body": "Solo hay un color de acento: el lima de bola. No se añaden otros verdes, azules de marca ni colores de terceros.", "section": "colors" },
+      { "name": "The Lime-on-Ink Rule", "body": "El lima va sobre negro, o como fondo con texto negro. Nunca se pone texto lima puro sobre blanco o papel; ahí se usa el lima de bola oscuro.", "section": "colors" },
+      { "name": "The Scoreboard Rule", "body": "Todo lo que se lee de un vistazo (titulares, nombres de packs, precios, números grandes) va en Barlow Condensed 800 y mayúsculas. Lo que se lee con calma va en Inter.", "section": "typography" },
+      { "name": "The Floodlight Rule", "body": "El brillo lima se reserva para un solo elemento por pantalla: el plan recomendado. Si todo brilla, nada destaca.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar el lima de bola (#c6ff00) como único acento y reservar su brillo para el plan destacado.",
+      "Do escribir titulares, precios y nombres de packs en Barlow Condensed 800 y mayúsculas, y el texto de lectura en Inter.",
+      "Do alternar secciones en negro de pista, papel y, en momentos puntuales, lima.",
+      "Do usar botones en cápsula de al menos 44 px de alto, con el círculo de flecha en las acciones principales.",
+      "Do mantener el foco visible con el contorno lima de 3 px en todo lo que se pueda activar.",
+      "Do usar las líneas de la pista de pádel como motivo gráfico propio."
+    ],
+    "donts": [
+      "Don't hacer que parezca una tienda genérica: nada de fondos blancos planos con banners de oferta ni rejillas de producto de plantilla.",
+      "Don't usar otros verdes ni los colores de otras marcas de pádel (HEAD, Bullpadel…).",
+      "Don't poner texto lima puro sobre blanco o papel; en ese caso, usar el lima de bola oscuro (#5c7a00).",
+      "Don't usar sombras duras ni con mucho contraste; las elevaciones son suaves y largas.",
+      "Don't hacer que el movimiento sea imprescindible: todo tiene que verse sin JavaScript y con «reducir movimiento»."
+    ]
+  }
+}
