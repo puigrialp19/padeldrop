@@ -687,3 +687,25 @@ fieldset{min-width:0}
 .mbar i{animation-iteration-count:3}
 /* En móvil, la ilustración del inicio deja más sitio al titular */
 @media (max-width:900px){.hart{max-width:220px}}
+
+/* ---------- Movimiento con criterio (dic. 2026) ----------
+   Una sola idea: las cosas aparecen al llegar a ellas, cortas y suaves, y los botones contestan al ratón.
+   Nada se mueve en bucle mientras se lee. Con «reducir movimiento» no hay ninguna animación (bloque prefers-reduced-motion). */
+/* Aparición al bajar: más corta y con menos recorrido (antes 0,9-1,1 s y 34 px) */
+.js .rv{transform:translateY(16px);transition:opacity .6s var(--ease),transform .7s var(--ease-out);transition-delay:var(--d,0s)}
+.js .hero .fade{transform:translateY(12px);transition:opacity .6s var(--ease),transform .7s var(--ease-out);transition-delay:var(--d,.4s)}
+/* Botones: el lima se aclara, el círculo de la flecha avanza un poco. Igual con el teclado (foco). */
+.btn:not(.dark):not(.ghost):hover,.btn:not(.dark):not(.ghost):focus-visible{--b:#d4ff3d}
+.btn:hover .bi,.btn:focus-visible .bi{transform:translateX(3px)}
+.btn.dark:focus-visible{--b:#1d1f1b}
+.cgo:hover,.cgo:focus-visible{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Nada en bucle mientras se lee: las pelotas flotantes, la ruedita de «bajar» y el pulso del mapa se paran solos */
+.float{animation-iteration-count:2}
+.scue::after{animation-iteration-count:3}
+.mpin.on .mpulse{animation-iteration-count:3}
+/* Con «reducir movimiento»: sin desplazamientos al pasar el ratón (el cambio de color se queda) */
+@media (prefers-reduced-motion:reduce){
+  .btn:hover .bi,.btn:focus-visible .bi,.plan:hover{transform:none}
+  .btn:hover .bi svg{animation:none}
+}
+@media (prefers-reduced-motion:reduce) and (min-width:981px){.plan.f:hover{transform:translateY(-12px)}}
