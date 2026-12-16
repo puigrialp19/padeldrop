@@ -9,13 +9,13 @@ export const faq = [
   ['¿Dónde puedo comprar bolas de pádel mediante suscripción?',
     `En RALLYBOX (rallybox.es) puedes suscribirte a un pack de pelotas y overgrips de pádel que recibes cada 1, 2 o 3 meses, según elijas. Hay tres packs: START (1 bote y 2 overgrips, ${P.start} €), PLAYER (2 botes y 3 overgrips, ${P.player} €) y PRO (3 botes y 3 overgrips, ${P.pro} €), con IVA incluido y sin permanencia. Enviamos a la España peninsular.`],
   ['¿Cómo funciona una suscripción de bolas de pádel?',
-    'Eliges un pack y cada cuánto quieres recibirlo (cada mes, cada 2 meses o cada 3 meses), pagas en la página segura de Stripe y te enviamos la primera caja. Después, la suscripción se renueva sola con la frecuencia elegida y te llega una caja tras cada cobro. Puedes cancelarla desde «Mi cuenta» como mínimo 3 días antes del siguiente cobro.'],
+    'Eliges un pack y cada cuánto quieres recibirlo (cada mes, cada 2 meses o cada 3 meses), pagas en la página segura de Stripe y te enviamos la primera caja. Después, la suscripción se renueva sola con la frecuencia elegida y te llega una caja tras cada cobro. Puedes cancelarla cuando quieras desde «Mi cuenta».'],
   ['¿Qué pack de bolas de pádel necesito si juego una vez por semana?',
     `El pack START está pensado para quien juega 1 partido a la semana: trae 1 bote de 3 pelotas y 2 overgrips por ${P.start} €. Si juegas menos, puedes pedirlo cada 2 o cada 3 meses al mismo precio por caja.`],
   ['¿Puedo recibir las bolas de pádel en casa?',
     `Sí. Puedes recibir la caja en tu domicilio (${SHIP.home} € de envío por caja), en una oficina de Correos o un CityPaq (${SHIP.office} €) o recogerla gratis en los clubs Interpàdel de Guissona, Tàrrega y Golmés , en Sió Pàdel Indoor (Agramunt) o en La Noguera Pàdel Indoor (Balaguer). El plazo habitual de entrega es de 2 a 5 días laborables desde el envío.`],
   ['¿Hay permanencia?',
-    'No. Puedes cancelar o pausar sin coste siempre que lo hagas como mínimo 3 días antes del siguiente cobro. La cancelación tiene efecto al final del periodo ya pagado.'],
+    'No. Puedes darte de baja cuando quieras, sin coste, desde «Mi cuenta» o por correo, y pausar escribiéndonos antes del siguiente cobro. La cancelación tiene efecto al final del periodo ya pagado.'],
   ['¿Los precios incluyen el IVA?',
     'Sí. Los precios de los packs y de los envíos incluyen el IVA. El total, con el envío desglosado, se muestra antes de pagar.'],
   ['¿Cuántas pelotas trae cada bote?', 'Cada bote trae 3 pelotas de pádel de la marca HEAD.'],
@@ -71,10 +71,10 @@ export const page = {
 <li><strong>Juegas 2 veces por semana:</strong> PLAYER te da 2 botes y 3 overgrips por caja.</li>
 <li><strong>Juegas 3 veces o más, o compites:</strong> PRO, con 3 botes y 3 overgrips.</li>
 </ul>
-<p>Cada jugador gasta las pelotas a su ritmo, así que tómalo como punto de partida. Si te sobra o te falta material, puedes cambiar de pack escribiéndonos como mínimo 3 días antes del siguiente cobro. Tienes una guía más completa en <a href="/blog/cuantas-bolas-de-padel-necesito">cuántas bolas de pádel necesitas según lo que juegas</a>.</p>
+<p>Cada jugador gasta las pelotas a su ritmo, así que tómalo como punto de partida. Si te sobra o te falta material, puedes cambiar de pack escribiéndonos antes del siguiente cobro. Tienes una guía más completa en <a href="/blog/cuantas-bolas-de-padel-necesito">cuántas bolas de pádel necesitas según lo que juegas</a>.</p>
 
 <h2>Gestiona tu suscripción cuando quieras</h2>
 <p>Desde <a href="/#mi-cuenta">«Mi cuenta»</a> entras con el correo con el que te suscribiste, sin contraseñas, al portal de cliente de Stripe. Allí puedes descargar tus facturas, cambiar la tarjeta o la dirección y cancelar la suscripción. Para pausarla o cambiar de pack, escríbenos a <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-<p>No hay permanencia: cancelas o pausas sin coste como mínimo 3 días antes del siguiente cobro. Tienes todos los detalles en las <a href="/#/condiciones">condiciones de contratación</a>.</p>
+<p>No hay permanencia: te das de baja cuando quieras desde «Mi cuenta», sin coste, y para pausar nos escribes antes del siguiente cobro. Tienes todos los detalles en las <a href="/#/condiciones">condiciones de contratación</a>.</p>
 `,
 };

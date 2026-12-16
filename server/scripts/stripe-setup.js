@@ -122,6 +122,9 @@ async function ensureCoupon(stripe, packProductIds) {
 
 /** Firma de los campos personalizados de un enlace (clave y opciones), para saber si hay que rehacerlo. */
 const fieldsKey = (fields = []) => fields.map((f) => `${f.key}:${f.type}:${(f.dropdown?.options || []).map((o) => o.value).join('|')}`).join();
+/** Casilla obligatoria de «Acepto las condiciones» y página tras el pago: Stripe no deja cambiar la casilla en un enlace existente, así que si falta se crea uno nuevo. */
+const extrasKey = (l) => `${l.consent_collection?.terms_of_service || 'none'}|${l.after_completion?.type}|${l.after_completion?.redirect?.url || ''}`;
+const TERMS = { terms_of_service: 'required' };
 
 /** Enlace de pago activo con metadata.pd_slug, los mismos precios y los mismos campos; si no, se crea uno nuevo.
  *  Los enlaces viejos (precios o campos antiguos) solo se desactivan en la fase 2 (--retirar-antiguos). */
@@ -135,7 +138,8 @@ async function ensureLink(stripe, slug, label, prices, params) {
   let found = null;
   for (const l of (await activeLinks(stripe)).filter((x) => x.metadata?.pd_slug === slug)) {
     const items = await stripe.paymentLinks.listLineItems(l.id, { limit: 10 });
-    if (!found && items.data.map((i) => i.price.id).sort().join() === want && fieldsKey(l.custom_fields) === fieldsKey(params.custom_fields)) { found = l; continue; }
+    if (!found && items.data.map((i) => i.price.id).sort().join() === want && fieldsKey(l.custom_fields) === fieldsKey(params.custom_fields)
+      && extrasKey(l) === extrasKey({ consent_collection: TERMS, after_completion: params.after_completion })) { found = l; continue; }
     if (RETIRE) { await stripe.paymentLinks.update(l.id, { active: false }); retired.links += 1; ok(`enlace antiguo ${label}: desactivado`); }
   }
   if (found) { ok(`enlace ${label}: ya existía`); return found; }
@@ -143,6 +147,8 @@ async function ensureLink(stripe, slug, label, prices, params) {
     line_items: prices.map((p) => ({ price: p.id, quantity: 1 })),
     allow_promotion_codes: true,
     phone_number_collection: { enabled: true },
+    // Requiere la URL de las condiciones en Stripe → Ajustes → Datos públicos; si falta, Stripe rechaza el enlace.
+    consent_collection: TERMS,
     ...params,
     metadata: { ...params.metadata, pd_slug: slug },
   });
@@ -158,7 +164,9 @@ const RENEWAL = (m) => `Suscripción con renovación automática ${each(m)}. Pue
 const subscription = (pack, entrega, suffix, m) => ({
   description: `${pack.name}: ${botes(pack.cans)} + ${pack.grips} overgrips ${each(m)} · ${suffix}`, metadata: { plan: pack.slug, entrega, frecuencia: String(m) },
 });
-const thanks = (message) => ({ type: 'hosted_confirmation', hosted_confirmation: { custom_message: message } });
+// Tras pagar, el cliente vuelve a la página de «Gracias» de la web (antes veía la confirmación de Stripe).
+let SITE_URL = 'https://www.rallybox.es';
+const thanks = () => ({ type: 'redirect', redirect: { url: `${SITE_URL}/#/gracias` } });
 
 /** Envío a domicilio: pack + envío, con dirección en España. */
 const ensureHomeLink = (stripe, pack, price, shipPrice, m) => ensureLink(stripe, `${pack.slug}${sfx(m)}`, `${pack.name} (a domicilio, ${each(m)})`, [price, shipPrice], {
@@ -167,7 +175,7 @@ const ensureHomeLink = (stripe, pack, price, shipPrice, m) => ensureLink(stripe,
   custom_text: { submit: { message: `El total incluye el pack y ${eur(SHIPPING.cents)} € de envío a domicilio ${each(m)}. ${RENEWAL(m)}` } },
   subscription_data: subscription(pack, 'domicilio', 'envío a domicilio', m),
   metadata: { plan: pack.slug, entrega: 'domicilio', frecuencia: String(m) },
-  after_completion: thanks('¡Gracias por suscribirte a RALLYBOX! Recibirás la confirmación por correo electrónico.'),
+  after_completion: thanks(),
 });
 
 /** Envío a oficina de Correos o CityPaq: pack + envío reducido; la dirección sirve para elegir la oficina más cercana. */
@@ -181,7 +189,7 @@ const ensureOfficeLink = (stripe, pack, price, officePrice, m) => ensureLink(str
   },
   subscription_data: subscription(pack, 'oficina', 'recogida en oficina de Correos o CityPaq', m),
   metadata: { plan: pack.slug, entrega: 'oficina', frecuencia: String(m) },
-  after_completion: thanks('¡Gracias por suscribirte a RALLYBOX! Te avisaremos cuando tu caja esté lista para recoger.'),
+  after_completion: thanks(),
 });
 
 /** Recogida en club: solo el pack (sin envío ni dirección) y un desplegable obligatorio con el club. */
@@ -191,7 +199,7 @@ const ensurePickupLink = (stripe, pack, price, m) => ensureLink(stripe, `${pack.
   custom_text: { submit: { message: `Recoges tu caja gratis ${each(m)} en el club que elijas (sin gastos de envío). ${RENEWAL(m)}` } },
   subscription_data: subscription(pack, 'club', 'recogida en club', m),
   metadata: { plan: pack.slug, entrega: 'club', frecuencia: String(m) },
-  after_completion: thanks('¡Gracias por suscribirte a RALLYBOX! Te avisaremos cuando tu caja esté en el club.'),
+  after_completion: thanks(),
 });
 
 async function ensurePortal(stripe, siteUrl) {
@@ -253,6 +261,7 @@ async function main() {
   const live = /^(sk|rk)_live_/.test(key);
   const siteUrl = (await ask(rl, '  Dirección de tu web [https://www.rallybox.es]: ', 'https://www.rallybox.es')).replace(/\/$/, '');
   if (!siteUrl.startsWith('https://')) { rl.close(); throw new Error('La dirección debe empezar por https://'); }
+  SITE_URL = siteUrl;
   if (live) {
     const sure = await ask(rl, '  ATENCIÓN: es una clave de COBROS REALES. Escribe SI para continuar: ');
     if (sure.toUpperCase() !== 'SI') { rl.close(); console.log('  Cancelado. No se ha cambiado nada.'); return; }

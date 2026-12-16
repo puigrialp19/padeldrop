@@ -143,7 +143,7 @@ ${CLUBS.map(([n, a]) => `- ${n}: ${a}`).join('\n')}
 
 ## Cómo se contrata y se gestiona
 - Se elige el pack, la frecuencia y la entrega en ${SITE}/#planes y se paga con Stripe.
-- La suscripción se renueva automáticamente. Se cancela desde «Mi cuenta» (portal de cliente de Stripe, con el correo de la compra) o por correo, como mínimo 3 días antes del siguiente cobro. Pausa y cambio de pack por correo.
+- La suscripción se renueva automáticamente. Se cancela en cualquier momento desde «Mi cuenta» (portal de cliente de Stripe, con el correo de la compra) o por correo, sin coste ni explicaciones, con confirmación de la baja por correo. Pausa y cambio de pack por correo, antes del siguiente cobro.
 - Derecho de desistimiento de 14 días según la ley española (condiciones en ${SITE}/#/condiciones).
 - Contacto: ${EMAIL}
 

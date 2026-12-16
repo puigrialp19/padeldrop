@@ -164,7 +164,7 @@ document.getElementById("mload").addEventListener("click",function(){
 });
 
 /* ---------- Páginas legales (#/condiciones, #/privacidad…) dentro de la portada ---------- */
-var T={condiciones:"Condiciones de contratación",privacidad:"Política de privacidad",cookies:"Política de cookies","aviso-legal":"Aviso legal",envios:"Política de envíos",devoluciones:"Devoluciones y desistimiento",garantia:"Garantía legal","avis-legal":"Avís legal",privacitat:"Política de privacitat",galetes:"Política de galetes",condicions:"Condicions de contractació"};
+var T={gracias:"Gracias por tu suscripción",condiciones:"Condiciones de contratación",privacidad:"Política de privacidad",cookies:"Política de cookies","aviso-legal":"Aviso legal",envios:"Política de envíos",devoluciones:"Devoluciones y desistimiento",garantia:"Garantía legal","avis-legal":"Avís legal",privacitat:"Política de privacitat",galetes:"Política de galetes",condicions:"Condicions de contractació"};
 var CA={"avis-legal":1,privacitat:1,galetes:1,condicions:1};
 var SUB={envios:"envios",devoluciones:"desistimiento",garantia:"garantia"};
 var HOME_TITLE=document.title;

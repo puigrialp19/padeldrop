@@ -58,7 +58,7 @@ export const INTENCIONES = [
   {
     id: 'funciona', frases: ['como funciona', 'como va esto', 'como va la suscripcion', 'funcionamiento', 'como se pide', 'como pido', 'como compro', 'como me suscribo', 'como contrato', 'quiero suscribirme', 'quiero contratar'],
     palabras: ['funciona', 'suscribirme', 'contratar', 'comprar'],
-    r: (D) => ({ text: `Es muy fácil:\n1. Eliges tu pack (START, PLAYER o PRO) y cada cuánto lo quieres: ${freqTxt(D)}.\n2. Eliges cómo recibirlo (casa, Correos/CityPaq o tu club colaborador) y pagas de forma segura con Stripe.\n3. Te llega la primera caja y las siguientes después de cada cobro. Sin permanencia: puedes pausar o cancelar cuando quieras (como mínimo 3 días antes del siguiente cobro).`, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] }),
+    r: (D) => ({ text: `Es muy fácil:\n1. Eliges tu pack (START, PLAYER o PRO) y cada cuánto lo quieres: ${freqTxt(D)}.\n2. Eliges cómo recibirlo (casa, Correos/CityPaq o tu club colaborador) y pagas de forma segura con Stripe.\n3. Te llega la primera caja y las siguientes después de cada cobro. Sin permanencia: puedes darte de baja cuando quieras desde «Mi cuenta» y pausar escribiéndonos antes del siguiente cobro.`, quick: ['¿Qué incluye cada pack?', '¿Qué suscripción me recomiendas?', '¿Cuánto cuesta el envío?'] }),
   },
   {
     id: 'contenido', frases: ['que incluye', 'que trae', 'que lleva', 'que tiene', 'que viene', 'que contiene', 'que hay en', 'diferencia entre', 'diferencias entre', 'que diferencia', 'cada pack', 'los packs', 'los planes'],
@@ -112,27 +112,27 @@ export const INTENCIONES = [
   {
     id: 'frecuencia', frases: ['elegir cada cuanto', 'cada cuanto', 'cada mes', 'cada dos meses', 'cada 2 meses', 'cada tres meses', 'cada 3 meses', 'con que frecuencia'],
     palabras: ['frecuencia', 'mensual', 'bimensual', 'trimestral', 'periodicidad'],
-    r: (D) => ({ text: `Tú eliges cada cuánto recibes la caja: ${freqTxt(D)}. El precio por caja es el mismo en todos los casos; solo cambia cada cuánto se envía y se cobra. Para cambiarla más adelante, escríbenos como mínimo 3 días antes del siguiente cobro.` }),
+    r: (D) => ({ text: `Tú eliges cada cuánto recibes la caja: ${freqTxt(D)}. El precio por caja es el mismo en todos los casos; solo cambia cada cuánto se envía y se cobra. Para cambiarla más adelante, escríbenos antes del siguiente cobro.` }),
   },
   {
     id: 'cancelar', frases: ['dar de baja', 'darme de baja', 'dar la baja', 'como cancelo', 'quiero cancelar', 'cancelar la suscripcion', 'cancelar mi suscripcion'],
     palabras: ['cancelar', 'cancelo', 'cancelacion', 'baja', 'anular', 'desuscribir'],
-    r: (D) => ({ text: `Puedes cancelar cuando quieras, sin coste ni permanencia, como mínimo 3 días antes del siguiente cobro:\n• Desde «Mi cuenta» (el portal de cliente de Stripe, entrando con el correo de tu suscripción): ${D.portal}\n• O escribiendo a ${D.email}` }),
+    r: (D) => ({ text: `Puedes darte de baja cuando quieras, sin coste, sin permanencia y sin dar explicaciones:\n• Desde «Mi cuenta» (el portal de cliente de Stripe, entrando con el correo de tu suscripción): ${D.portal}\n• O escribiendo a ${D.email}\nTe confirmaremos la baja por correo. Tiene efecto al final del periodo ya pagado y no se te vuelve a cobrar.` }),
   },
   {
     id: 'pausar', frases: ['pausar la suscripcion', 'me voy de vacaciones', 'parar unos meses', 'saltar un mes', 'saltarme un mes'],
     palabras: ['pausar', 'pausa', 'vacaciones', 'parar', 'congelar', 'lesion', 'lesionado'],
-    r: (D) => ({ text: `Sí, puedes pausar la suscripción sin coste. Escríbenos a ${D.email} como mínimo 3 días antes del siguiente cobro y te la pausamos.`, wa: true }),
+    r: (D) => ({ text: `Sí, puedes pausar la suscripción sin coste. Escríbenos a ${D.email} antes del siguiente cobro y te la pausamos.`, wa: true }),
   },
   {
     id: 'cambiar_plan', frases: ['cambiar al', 'cambiarme al', 'pasarme al', 'cambiar a', 'cambiar de pack', 'cambiar de plan', 'cambiar el pack', 'cambiar el plan', 'cambiar mi pack', 'pasar al', 'subir de pack', 'bajar de pack', 'otro pack'],
     palabras: ['cambiar', 'cambiarme', 'cambio'],
-    r: (D) => ({ text: `Sí, puedes cambiar de pack. Escríbenos a ${D.email} como mínimo 3 días antes de tu próximo cobro y el nuevo pack se aplica desde ese cobro.`, wa: true }),
+    r: (D) => ({ text: `Sí, puedes cambiar de pack. Escríbenos a ${D.email} antes de tu próximo cobro y el nuevo pack se aplica desde ese cobro.`, wa: true }),
   },
   {
     id: 'permanencia', frases: ['sin permanencia', 'hay permanencia', 'tiempo minimo'],
     palabras: ['permanencia', 'compromiso', 'atado', '~minimo'],
-    r: () => ({ text: 'No hay permanencia. Puedes pausar o cancelar cuando quieras, sin coste, siempre como mínimo 3 días antes del siguiente cobro.' }),
+    r: () => ({ text: 'No hay permanencia. Puedes darte de baja cuando quieras, sin coste, desde «Mi cuenta». Para pausar, escríbenos antes del siguiente cobro.' }),
   },
   {
     id: 'pago', frases: ['como se paga', 'como pago', 'forma de pago', 'formas de pago', 'metodo de pago', 'metodos de pago', 'cuando me cobrais', 'cuando se cobra', 'cambiar la tarjeta', 'cambiar tarjeta'],
