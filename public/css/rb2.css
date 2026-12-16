@@ -248,3 +248,11 @@ h2{font-size:clamp(46px,6.6vw,104px);line-height:.88;letter-spacing:-.012em}
 @media (max-width:860px){.ps-g{grid-template-columns:1fr}}
 .chero .h1w{max-width:16ch}
 .chero .h1w{font-size:clamp(48px,6.2vw,108px);max-width:18ch}
+
+/* Packs: ilustración del contenido a escala contenida (botes y grips más pequeños, sin desbordar) */
+.plan .kit{height:118px;padding:14px 16px;gap:8px;align-items:flex-end;overflow:hidden}
+.plan .kit svg{height:80px;width:auto;flex:none}
+.plan .kit .gp{height:38px}
+.plan .kit .plus{font-size:20px;align-self:center}
+@media (max-width:420px){.plan .kit{height:104px}.plan .kit svg{height:68px}.plan .kit .gp{height:32px}}
+.plan:not(.f) .kit{--canb:#d3d4cc;--grip:#fff}
