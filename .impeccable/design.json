@@ -1,48 +1,180 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T12:00:00Z",
+  "generatedAt": "2026-12-16T19:01:11.685Z",
   "title": "Design System: RALLYBOX",
   "extensions": {
     "colorMeta": {
-      "lime": { "role": "primary", "displayName": "Lima de bola", "canonical": "#c6ff00", "tonalRamp": ["#2a3600", "#3f5200", "#5c7a00", "#86b000", "#a8dc00", "#c6ff00", "#dcff66", "#f1ffc2"] },
-      "lime-ink": { "role": "primary", "displayName": "Lima de bola oscuro", "canonical": "#5c7a00" },
-      "lime-soft": { "role": "primary", "displayName": "Halo lima", "canonical": "rgba(198,255,0,.14)" },
-      "ink": { "role": "neutral", "displayName": "Negro de pista", "canonical": "#0a0a0a", "tonalRamp": ["#0a0a0a", "#121312", "#1b1c1a", "#262725", "#5c5d57", "#a6a7a1", "#e3e4dd", "#f3f3ee"] },
-      "ink-raised": { "role": "neutral", "displayName": "Negro de tarjeta", "canonical": "#121312" },
-      "ink-control": { "role": "neutral", "displayName": "Negro de control", "canonical": "#1b1c1a" },
-      "paper": { "role": "neutral", "displayName": "Papel", "canonical": "#f3f3ee" },
-      "white": { "role": "neutral", "displayName": "Blanco", "canonical": "#ffffff" },
-      "muted": { "role": "neutral", "displayName": "Gris texto", "canonical": "#5c5d57" },
-      "muted-on-ink": { "role": "neutral", "displayName": "Gris sobre negro", "canonical": "#a6a7a1" },
-      "line": { "role": "neutral", "displayName": "Línea", "canonical": "#e3e4dd" },
-      "line-on-ink": { "role": "neutral", "displayName": "Línea sobre negro", "canonical": "#262725" }
+      "lime": {
+        "role": "primary",
+        "displayName": "Lima de bola",
+        "canonical": "#c6ff00",
+        "tonalRamp": [
+          "#2a3600",
+          "#3f5200",
+          "#5c7a00",
+          "#86b000",
+          "#a8dc00",
+          "#c6ff00",
+          "#dcff66",
+          "#f1ffc2"
+        ]
+      },
+      "lime-ink": {
+        "role": "primary",
+        "displayName": "Lima de bola oscuro",
+        "canonical": "#5c7a00"
+      },
+      "lime-soft": {
+        "role": "primary",
+        "displayName": "Halo lima",
+        "canonical": "rgba(198,255,0,.14)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Negro de pista",
+        "canonical": "#0a0a0a",
+        "tonalRamp": [
+          "#0a0a0a",
+          "#121312",
+          "#1b1c1a",
+          "#262725",
+          "#5c5d57",
+          "#a6a7a1",
+          "#e3e4dd",
+          "#f3f3ee"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "Negro de tarjeta",
+        "canonical": "#121312"
+      },
+      "ink-control": {
+        "role": "neutral",
+        "displayName": "Negro de control",
+        "canonical": "#1b1c1a"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f3f3ee"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Blanco",
+        "canonical": "#ffffff"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris texto",
+        "canonical": "#5c5d57"
+      },
+      "muted-on-ink": {
+        "role": "neutral",
+        "displayName": "Gris sobre negro",
+        "canonical": "#a6a7a1"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#e3e4dd"
+      },
+      "line-on-ink": {
+        "role": "neutral",
+        "displayName": "Línea sobre negro",
+        "canonical": "#262725"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Titular principal de portada." },
-      "headline": { "displayName": "Headline", "purpose": "Títulos de sección." },
-      "title": { "displayName": "Title", "purpose": "Títulos de tarjetas y bloques." },
-      "lead": { "displayName": "Lead", "purpose": "Entradilla bajo titulares." },
-      "body": { "displayName": "Body", "purpose": "Texto corrido." },
-      "label": { "displayName": "Label", "purpose": "Antetítulos de sección en mayúsculas." },
-      "button": { "displayName": "Button", "purpose": "Texto de botones en mayúsculas." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titular principal de portada."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de sección."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de tarjetas y bloques."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Entradilla bajo titulares."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Etiquetas pequeñas dentro de componentes; nunca antetítulos."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Texto de botones en mayúsculas."
+      }
     },
     "shadows": [
-      { "name": "ambient-low", "value": "0 1px 2px rgba(10,12,8,.04), 0 8px 24px -12px rgba(10,12,8,.12)", "purpose": "Tarjetas y elementos sobre fondo claro." },
-      { "name": "ambient-high", "value": "0 2px 6px rgba(10,12,8,.04), 0 30px 60px -28px rgba(10,12,8,.28)", "purpose": "Paneles y formularios destacados." },
-      { "name": "lime-glow", "value": "0 28px 60px -24px rgba(198,255,0,.45)", "purpose": "Solo el plan destacado." },
-      { "name": "badge", "value": "0 6px 18px rgba(10,10,10,.22)", "purpose": "Insignia sobre el plan destacado." },
-      { "name": "focus-field", "value": "0 0 0 4px rgba(198,255,0,.14)", "purpose": "Halo de foco de campos." }
+      {
+        "name": "ambient-low",
+        "value": "0 1px 2px rgba(10,12,8,.04), 0 8px 24px -12px rgba(10,12,8,.12)",
+        "purpose": "Tarjetas y elementos sobre fondo claro."
+      },
+      {
+        "name": "ambient-high",
+        "value": "0 2px 6px rgba(10,12,8,.04), 0 30px 60px -28px rgba(10,12,8,.28)",
+        "purpose": "Paneles y formularios destacados."
+      },
+      {
+        "name": "lime-glow",
+        "value": "0 28px 60px -24px rgba(198,255,0,.45)",
+        "purpose": "Solo el plan destacado."
+      },
+      {
+        "name": "badge",
+        "value": "0 6px 18px rgba(10,10,10,.22)",
+        "purpose": "Insignia sobre el plan destacado."
+      },
+      {
+        "name": "focus-field",
+        "value": "0 0 0 4px rgba(198,255,0,.14)",
+        "purpose": "Halo de foco de campos."
+      }
     ],
     "motion": [
-      { "name": "ease", "value": "cubic-bezier(.22,.61,.36,1)", "purpose": "Transiciones de color y estado (0.3s)." },
-      { "name": "ease-out", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Desplazamientos y entradas (0.35–0.55s)." }
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.22,.61,.36,1)",
+        "purpose": "Transiciones de color y estado (0.3s)."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Desplazamientos y entradas (0.35–0.55s)."
+      }
     ],
     "breakpoints": [
-      { "name": "xs", "value": "420px" },
-      { "name": "sm", "value": "560px" },
-      { "name": "md", "value": "820px" },
-      { "name": "lg", "value": "900px" },
-      { "name": "xl", "value": "980px" }
+      {
+        "name": "xs",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "560px"
+      },
+      {
+        "name": "md",
+        "value": "820px"
+      },
+      {
+        "name": "lg",
+        "value": "900px"
+      },
+      {
+        "name": "xl",
+        "value": "980px"
+      }
     ]
   },
   "components": [
@@ -95,14 +227,6 @@
       "css": ".ds-input{width:100%;min-height:54px;border:1.5px solid #e3e4dd;border-radius:14px;padding:14px 16px;font:500 16px/1.4 Inter,system-ui,sans-serif;background:#fff;color:#0a0a0a;transition:border-color .2s,box-shadow .2s}.ds-input:hover{border-color:#a6a7a1}.ds-input:focus,.ds-input:focus-visible{outline:none;border-color:#0a0a0a;box-shadow:0 0 0 4px rgba(198,255,0,.14)}"
     },
     {
-      "name": "Section Kicker",
-      "kind": "custom",
-      "refersTo": "label",
-      "description": "Antetítulo con raya lima.",
-      "html": "<p class=\"ds-kicker\">Cómo funciona</p>",
-      "css": ".ds-kicker{display:flex;align-items:center;gap:12px;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5c5d57}.ds-kicker::before{content:'';width:34px;height:3px;border-radius:3px;background:#c6ff00}"
-    },
-    {
       "name": "Segmented Control",
       "kind": "chip",
       "refersTo": "segmented",
@@ -122,10 +246,26 @@
       "Tarjetas muy redondeadas; el plan destacado va en lima y elevado."
     ],
     "rules": [
-      { "name": "The One Ball Rule", "body": "Solo hay un color de acento: el lima de bola. No se añaden otros verdes, azules de marca ni colores de terceros.", "section": "colors" },
-      { "name": "The Lime-on-Ink Rule", "body": "El lima va sobre negro, o como fondo con texto negro. Nunca se pone texto lima puro sobre blanco o papel; ahí se usa el lima de bola oscuro.", "section": "colors" },
-      { "name": "The Scoreboard Rule", "body": "Todo lo que se lee de un vistazo (titulares, nombres de packs, precios, números grandes) va en Barlow Condensed 800 y mayúsculas. Lo que se lee con calma va en Inter.", "section": "typography" },
-      { "name": "The Floodlight Rule", "body": "El brillo lima se reserva para un solo elemento por pantalla: el plan recomendado. Si todo brilla, nada destaca.", "section": "elevation" }
+      {
+        "name": "The One Ball Rule",
+        "body": "Solo hay un color de acento: el lima de bola. No se añaden otros verdes, azules de marca ni colores de terceros.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lime-on-Ink Rule",
+        "body": "El lima va sobre negro, o como fondo con texto negro. Nunca se pone texto lima puro sobre blanco o papel; ahí se usa el lima de bola oscuro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scoreboard Rule",
+        "body": "Todo lo que se lee de un vistazo (titulares, nombres de packs, precios, números grandes) va en Barlow Condensed 800 y mayúsculas. Lo que se lee con calma va en Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Floodlight Rule",
+        "body": "El brillo lima se reserva para un solo elemento por pantalla: el plan recomendado. Si todo brilla, nada destaca.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do usar el lima de bola (#c6ff00) como único acento y reservar su brillo para el plan destacado.",
@@ -139,6 +279,7 @@
       "Don't hacer que parezca una tienda genérica: nada de fondos blancos planos con banners de oferta ni rejillas de producto de plantilla.",
       "Don't usar otros verdes ni los colores de otras marcas de pádel (HEAD, Bullpadel…).",
       "Don't poner texto lima puro sobre blanco o papel; en ese caso, usar el lima de bola oscuro (#5c7a00).",
+      "Don't poner antetítulos ni números de sección (01, 02…) encima de los títulos, ni cintas de texto en bucle ni rejillas de ventajas genéricas con icono, título y texto: son patrones de plantilla.",
       "Don't usar sombras duras ni con mucho contraste; las elevaciones son suaves y largas.",
       "Don't hacer que el movimiento sea imprescindible: todo tiene que verse sin JavaScript y con «reducir movimiento»."
     ]

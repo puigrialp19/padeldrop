@@ -137,7 +137,7 @@ Hay dos cosas que se rechazan siempre: **el aspecto de tienda genérica** (plant
 Un negro casi puro y un solo acento lima muy saturado; los grises tienen un leve tono verdoso para no competir con él.
 
 ### Primary
-- **Lima de bola** (#c6ff00): el acento de la marca. Botón principal, plan destacado, raya de los antetítulos, palabras clave de los titulares, anillo de foco y check de las listas. Sobre negro, o con texto negro encima.
+- **Lima de bola** (#c6ff00): el acento de la marca. Botón principal, plan destacado, palabras clave de los titulares, anillo de foco y check de las listas. Sobre negro, o con texto negro encima.
 - **Lima de bola oscuro** (#5c7a00): la versión del lima para texto pequeño sobre fondo claro, donde el lima puro no se leería.
 - **Halo lima** (rgba(198,255,0,.14)): anillo de foco de los campos de formulario y halos suaves.
 
@@ -166,7 +166,7 @@ Un negro casi puro y un solo acento lima muy saturado; los grises tienen un leve
 - **Title** (800, clamp(24px, 2.4vw, 30px), 1): títulos de tarjetas y bloques. Los nombres de los planes llegan a clamp(54px, 5.6vw, 76px).
 - **Lead** (400, clamp(17px, 1.5vw, 20px), 1.55, ancho máximo de 540 a 600 px): entradilla bajo los titulares.
 - **Body** (400, 16px, 1.6): texto corrido.
-- **Label** (700, 13px, 0.16em, mayúsculas): antetítulos de sección, precedidos por una raya lima de 34 × 3 px.
+- **Label** (700, 13px, 0.16em, mayúsculas): etiquetas pequeñas dentro de componentes (nombre del pack, insignias). Nunca como antetítulo encima de un título.
 
 ### Named Rules
 **The Scoreboard Rule.** Todo lo que se lee de un vistazo (titulares, nombres de packs, precios, números grandes) va en Barlow Condensed 800 y mayúsculas. Lo que se lee con calma va en Inter.
@@ -234,9 +234,6 @@ Selector de cápsula con 5 px de relleno interior. Sobre negro usa negro de cont
 ### Navigation
 Cabecera de 72 px con el logo a la izquierda (132 × 44 px). Los enlaces llevan un subrayado lima que crece de izquierda a derecha en hover y en la página actual. En móvil, el menú se abre a pantalla completa con enlaces en condensada de hasta 44 px.
 
-### Section kicker
-Antetítulo: una raya lima de 34 × 3 px seguida de un label en Inter 700 de 13 px, con 0.16em de espaciado.
-
 ## Do's and Don'ts
 
 ### Do:
@@ -251,5 +248,6 @@ Antetítulo: una raya lima de 34 × 3 px seguida de un label en Inter 700 de 13 
 - **Don't** hacer que parezca una tienda genérica: nada de fondos blancos planos con banners de oferta ni rejillas de producto de plantilla.
 - **Don't** usar otros verdes ni los colores de otras marcas de pádel (HEAD, Bullpadel…).
 - **Don't** poner texto lima puro sobre blanco o papel; en ese caso, usar el lima de bola oscuro (#5c7a00).
+- **Don't** poner antetítulos ni números de sección (01, 02…) encima de los títulos, ni cintas de texto en bucle ni rejillas de ventajas genéricas con icono, título y texto: son patrones de plantilla.
 - **Don't** usar sombras duras ni con mucho contraste; las elevaciones son suaves y largas.
 - **Don't** hacer que el movimiento sea imprescindible: todo tiene que verse sin JavaScript y con «reducir movimiento».
