@@ -664,3 +664,26 @@ fieldset{min-width:0}
 #como{padding:clamp(64px,8vw,110px) 0}
 #como .step .n{font-size:clamp(64px,7vw,96px);margin-bottom:22px}
 @media (max-width:900px){#como .steps{gap:30px}#como .step .n{font-size:52px;margin-bottom:12px}#como .step .si{width:46px;height:46px;padding:11px;margin-bottom:14px}#como .step h3{margin-bottom:6px}}
+
+/* ---------- Pulido (crítica de la portada, dic. 2026) ---------- */
+/* Foco del campo de código de club: mismo halo lima que el resto de campos */
+.code input:focus{box-shadow:0 0 0 4px var(--lime-soft)}
+/* Áreas táctiles de al menos 44 px */
+.seg span,.sh-b .seg span{padding-top:15px;padding-bottom:15px}
+.cgo{min-height:44px;display:inline-flex;align-items:center;padding-left:14px;padding-right:14px}
+.lnk{padding:12px 0}
+.foot ul{gap:0}.foot li a{display:inline-flex;align-items:center;min-height:40px}
+/* En la cesta, el selector de frecuencia ocupa el ancho en tres columnas y no se corta */
+.cfs .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.cfs .seg span{white-space:normal;text-align:center;padding-left:6px;padding-right:6px}
+/* Código de club plegado */
+.ccd summary{cursor:pointer;list-style:none;display:block;padding:12px 0;font-weight:700;font-size:14px;text-decoration:underline;text-decoration-color:var(--lime-ink);text-underline-offset:4px}
+.ccd summary::-webkit-details-marker{display:none}
+.ccd summary span{display:inline-block;font-weight:500;color:var(--mut);margin-left:6px}
+.ccd[open] summary{margin-bottom:10px}
+/* Lima oscuro sobre papel: sube a 5,5:1 (antes 4,45:1) */
+.sec-paper .lime-ink{color:#4d6600}
+/* El punto que late se para tras tres latidos */
+.mbar i{animation-iteration-count:3}
+/* En móvil, la ilustración del inicio deja más sitio al titular */
+@media (max-width:900px){.hart{max-width:220px}}

@@ -75,6 +75,7 @@ if(fq)fq.addEventListener("change",function(e){if(e.target.name==="fqp"){freq=+e
 document.getElementById("pn").innerHTML=CLUB?'* Recogida gratis solo para jugadores de '+esc(CLUBS)+'. <a href="#recogida">Ver puntos de recogida</a>.':esc(CONFIG.shippingNote||"");
 
 /* ---------- Cesta ---------- */
+var codeOpen=!!clubSlug;
 var dlg=document.getElementById("dlg"),cb=document.getElementById("cb"),cn=document.getElementById("cn"),cart=null;
 function codeMsg(){
   if(!clubSlug)return "";
@@ -93,9 +94,10 @@ function drawCart(){
   (FREQS.length>1?'<fieldset class="cfs"><legend>¿Cada cuánto quieres tu caja?</legend>'+seg("fqc")+'</fieldset>':'')+
   (DLV.length>1?'<fieldset class="cfs dl"><legend>¿Cómo quieres recibirlo?</legend>'+DLV.map(function(o){
     return '<label><input type="radio" name="dlv" value="'+o.id+'"'+(o.id===d.id?' checked':'')+'><span><strong><span>'+esc(o.title)+'</span><span>'+(o.ship?'+'+eur(o.ship):'Gratis')+'</span></strong>'+esc(o.desc)+'</span></label>'}).join('')+'</fieldset>':'')+
-  '<fieldset class="cfs"><legend>¿Vienes de un club? <span style="text-transform:none;letter-spacing:0;font-weight:500">(opcional)</span></legend>'+
+  /* El código de club va plegado: no es un descuento y no debe parecer que falta uno. Abierto si se llega con el enlace de un club. */
+  '<details class="cfs ccd" id="ccd"'+(codeOpen?' open':'')+'><summary>¿Te ha recomendado RALLYBOX tu club? <span>(opcional)</span></summary>'+
   '<div class="code"><label for="ccode" class="sr">Código de club</label><input id="ccode" placeholder="RALLYBOX-CLUB" autocomplete="off" autocapitalize="characters" value="'+(clubSlug?esc(CLUBS_CFG[clubSlug].code):"")+'"><button type="button" id="ccok">Aplicar</button></div>'+
-  '<p class="code-m'+(clubSlug?" ok":"")+'" id="ccm" role="status">'+codeMsg()+'</p></fieldset>'+
+  '<p class="code-m'+(clubSlug?" ok":"")+'" id="ccm" role="status">'+codeMsg()+'</p></details>'+
   (PROMO?'<p class="code-m ok">Código promocional <b>'+esc(PROMO)+'</b>: se aplicará automáticamente al pagar.</p>':'')+
   '<div class="chk"><label><input type="checkbox" id="k1"><span>He leído y acepto las <a href="#/condiciones" data-close>condiciones de contratación</a>, el <a href="#/aviso-legal" data-close>aviso legal</a> y la <a href="#/privacidad" data-close>política de privacidad</a>.</span></label>'+
   '<label><input type="checkbox" id="k2"><span>Entiendo que es una suscripción con renovación automática '+each(freq)+' y que tengo derecho de desistimiento según la ley.</span></label></div>'+
@@ -109,6 +111,7 @@ function drawCart(){
   /* Cambiar la entrega o la frecuencia redibuja el resumen y el total sin perder las casillas marcadas */
   [].forEach.call(cb.querySelectorAll('input[name="dlv"]'),function(r){r.onchange=function(){deliv=r.value;drawCart()}});
   [].forEach.call(cb.querySelectorAll('input[name="fqc"]'),function(r){r.onchange=function(){freq=+r.value;drawFreq();drawCart()}});
+  document.getElementById("ccd").ontoggle=function(){codeOpen=this.open};
   document.getElementById("ccok").onclick=applyCode;
   document.getElementById("ccode").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();applyCode()}};
   go.onclick=function(e){var m=document.getElementById("cm");
