@@ -55,8 +55,25 @@
     var seen = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { track('view_packs'); seen.disconnect(); } }, { threshold: 0.35 });
     seen.observe(packs);
   }
-  if (location.pathname === '/clubes' || location.pathname === '/clubes.html') track('clubs_page_view');
-  if (/^\/rallybox-en-mi-club(\.html)?$/.test(location.pathname)) track('players_page_view');
+  // Visitas a las páginas de captación: si el enlace no lleva ?ref=, se anota de qué web llega (Google, Instagram…), sin cookies.
+  function fromReferrer() {
+    try {
+      var h = new URL(document.referrer).hostname;
+      if (!h || h === location.hostname) return '';
+      if (/google\./.test(h)) return 'google';
+      if (/bing\.|duckduckgo|yahoo/.test(h)) return 'buscador';
+      if (/instagram/.test(h)) return 'instagram';
+      if (/facebook|fb\.|messenger/.test(h)) return 'facebook';
+      if (/linkedin|lnkd\.in/.test(h)) return 'linkedin';
+      if (/tiktok/.test(h)) return 'tiktok';
+      if (/whatsapp|wa\.me/.test(h)) return 'whatsapp';
+      if (/t\.co$|twitter|x\.com/.test(h)) return 'x';
+      if (/chatgpt|openai|perplexity|claude\.ai|copilot|gemini/.test(h)) return 'ia';
+      return '';
+    } catch (e) { return ''; }
+  }
+  if (location.pathname === '/clubes' || location.pathname === '/clubes.html') track('clubs_page_view', { ref: ref || fromReferrer() });
+  if (/^\/rallybox-en-mi-club(\.html)?$/.test(location.pathname)) track('players_page_view', { ref: ref || fromReferrer() });
 
   /* ---------- Acordeón: <details> con apertura animada (accesible por teclado de serie) ---------- */
   $$('.acc details').forEach(function (d) {

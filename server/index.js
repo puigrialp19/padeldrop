@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'node:path';
+import fs from 'node:fs';
 import { config } from './config.js';
 import { sql } from './db/db.js';
 import { loadUser, requireAdminApi, requireAdminPage, purgeExpiredSessions } from './middleware/auth.js';
@@ -117,6 +118,18 @@ app.get('/admin/manifest.webmanifest', (req, res) => res.type('application/manif
 app.get('/admin/sw.js', (req, res) => res.type('text/javascript').sendFile(path.join(adminDir, 'sw.js')));
 app.get('/admin/offline.html', (req, res) => res.sendFile(path.join(adminDir, 'offline.html')));
 app.use('/admin', requireAdminPage, express.static(adminDir, { index: 'index.html', extensions: ['html'] }));
+
+// 3b) URL limpias (SEO): /clubes/ y /clubes.html redirigen (301) a /clubes; /index.html a / y /blog/index.html a /blog/.
+// Solo si existe la página .html correspondiente; se conserva el ?ref= de los enlaces.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const q = req.originalUrl.slice(req.path.length);
+  if (req.path === '/index.html') return res.redirect(301, '/' + q);
+  if (req.path === '/blog/index.html') return res.redirect(301, '/blog/' + q);
+  const m = req.path.match(/^(\/(?:blog\/)?[a-z0-9-]+)(?:\.html|\/)$/);
+  if (m && fs.existsSync(path.join(config.paths.public, m[1] + '.html'))) return res.redirect(301, m[1] + q);
+  next();
+});
 
 // 4) URL propia de cada club colaborador (la de su QR): rallybox.es/clubes/guissona
 app.get('/clubes/:slug', clubLanding);

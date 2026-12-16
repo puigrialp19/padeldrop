@@ -94,7 +94,7 @@ write('suscripcion-bolas-padel.html', layout({ ...sub, body: sub.body + faqHtml(
 const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
 for (const p of sorted) {
   const url = `/blog/${p.slug}`;
-  const related = sorted.filter((x) => x !== p).slice(0, 3);
+  const related = sorted.filter((x) => x !== p && (x.audience || '') === (p.audience || '')).concat(sorted.filter((x) => x !== p && (x.audience || '') !== (p.audience || ''))).slice(0, 3);
   write(`blog/${p.slug}.html`, layout({
     path: url, title: p.title + ' | RALLYBOX', description: p.description, h1: p.h1, lead: p.lead, type: 'article',
     meta: `<p class="pmeta">Por el equipo de RALLYBOX · <time datetime="${p.date}">${fecha(p.date)}</time></p>`,

@@ -244,4 +244,62 @@ export const posts = [
 <p>Un bote de bolas sin abrir y un overgrip de repuesto. Son lo que más se gasta y lo que antes se olvida. Con la suscripción de RALLYBOX te llegan los dos en la misma caja, cada 1, 2 o 3 meses. Puedes ${CTA_PACKS}.</p>
 `,
 },
+{
+  slug: 'ingresos-extra-club-padel-sin-stock',
+  audience: 'clubes', // artículo para clubes: no sale en «Sigue leyendo» de los artículos para jugadores
+  title: 'Ingresos extra para un club de pádel sin invertir en stock | Guía para clubes',
+  description: 'Qué opciones tiene un club de pádel para ganar ingresos extra con el material que más se gasta (pelotas y grips) sin comprar stock ni gestionar pedidos, y qué preguntar antes de colaborar con un proveedor.',
+  h1: 'Cómo ganar ingresos extra en un club de pádel sin invertir en stock',
+  date: '2026-12-16',
+  lead: 'Las pelotas y los grips son lo que más se gasta en un club, pero venderlos desde recepción tiene sus riesgos: hay que comprar antes, guardar y reponer. Repasamos las opciones y lo que conviene mirar antes de decidir.',
+  body: `
+<section class="answer"><p><strong>Respuesta rápida:</strong> la forma de ingresar con el material sin arriesgar dinero es trabajar <strong>bajo pedido</strong>: los jugadores se apuntan, un proveedor prepara y entrega cada pedido en el club, y el club se lleva una parte. Así no compras stock, no te sobra material y recepción no hace inventario.</p></section>
+
+<h2>El problema de vender material en recepción</h2>
+<p>Muchos clubes venden botes de pelotas y overgrips en el mostrador. Funciona, pero tiene un coste que no siempre se ve:</p>
+<ul>
+<li><strong>Dinero inmovilizado:</strong> el material se paga antes de venderlo.</li>
+<li><strong>Espacio:</strong> las cajas ocupan sitio en un almacén que suele ser pequeño.</li>
+<li><strong>Lo que no se vende:</strong> si sobra material, la pérdida es del club.</li>
+<li><strong>Tiempo del personal:</strong> pedir, recibir, contar, cobrar y reponer.</li>
+<li><strong>Ventas que se escapan:</strong> el jugador que se acuerda de las pelotas cuando ya está en la pista compra lo que haya, o nada.</li>
+</ul>
+
+<h2>Opciones para ingresar sin comprar stock</h2>
+<div class="tbl"><table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Qué pone el club</th><th scope="col">Qué hay que vigilar</th></tr></thead>
+<tbody>
+<tr><th scope="row">Venta bajo pedido con un proveedor</th><td>Un punto de recogida y una lista de inscripción</td><td>Fechas de entrega fijas y cómo se reparte el beneficio</td></tr>
+<tr><th scope="row">Material en depósito</th><td>Espacio y control del material</td><td>Quién responde de lo que se pierde o se estropea</td></tr>
+<tr><th scope="row">Recomendar una tienda online</th><td>Poco o nada</td><td>Si el club recibe algo a cambio y cómo se mide</td></tr>
+</tbody></table></div>
+<p>La venta bajo pedido es la que menos trabajo y riesgo deja en el club, porque solo se mueve lo que los jugadores ya han pedido.</p>
+
+<h2>Qué preguntar antes de colaborar con un proveedor</h2>
+<ol>
+<li><strong>¿Hay que comprar algo por adelantado?</strong> Si la respuesta es sí, ya no es «sin stock».</li>
+<li><strong>¿Qué hace exactamente el personal del club?</strong> Cuanto más concreto, mejor: por ejemplo, tener una lista visible y que los jugadores recojan su pedido.</li>
+<li><strong>¿Cuándo se entregan los pedidos?</strong> Unas fechas fijas cada mes son fáciles de explicar a los jugadores.</li>
+<li><strong>¿Cómo gana el club y cuándo se liquida?</strong> Pide que te lo expliquen con números reales antes de empezar.</li>
+<li><strong>¿Qué pasa si un mes no se apunta nadie?</strong> Lo razonable es que el club no pierda nada.</li>
+<li><strong>¿Se pueden revisar las condiciones?</strong> Mejor un acuerdo que se pueda ajustar con el tiempo.</li>
+<li><strong>¿Quién atiende las dudas de los jugadores?</strong> Si lo hace el proveedor, recepción se ahorra trabajo.</li>
+</ol>
+
+<h2>Cómo lo hacemos en RALLYBOX</h2>
+<p>RALLYBOX es una suscripción de pelotas de pádel HEAD y overgrips. Con los clubes trabajamos así:</p>
+<ul>
+<li>Dejamos una <strong>lista de inscripción en la recepción</strong>. Cada jugador apunta su nombre y su pack.</li>
+<li>El <strong>día 25</strong> recogemos las inscripciones.</li>
+<li>El <strong>día 1</strong> del mes siguiente llevamos al club el pedido de cada jugador.</li>
+<li>El club <strong>no compra mercancía, no guarda stock y no prepara pedidos</strong>, y recibe una parte del beneficio de las ventas de sus jugadores. Como punto de partida proponemos un 30 % para el club y un 70 % para RALLYBOX, y es negociable.</li>
+</ul>
+<p>Si quieres ver los números de tu club, prueba la calculadora de la <a href="/clubes#calculadora">página para clubes</a> o <a href="/clubes#formulario">pídenos información</a>. Y si eres jugador y te gustaría tenerlo en tu club, puedes <a href="/rallybox-en-mi-club">proponerlo aquí</a>.</p>
+`,
+  faq: [
+    ['¿Se puede vender material de pádel en un club sin tener stock?', 'Sí, trabajando bajo pedido: los jugadores se apuntan y un proveedor entrega cada pedido en el club en fechas fijas. El club no compra material por adelantado.'],
+    ['¿Qué tiene que hacer el club en una venta bajo pedido?', 'Normalmente, tener visible una lista de inscripción y que los jugadores recojan su pedido en el club. Conviene que el proveedor lo concrete por escrito antes de empezar.'],
+    ['¿Cuánto gana un club con RALLYBOX?', 'Una parte del beneficio de las ventas de sus jugadores. La propuesta inicial es un 30 % para el club y un 70 % para RALLYBOX, negociable. Lo que suponga en euros depende de cuántos jugadores se apunten y a qué pack.'],
+  ],
+},
 ];

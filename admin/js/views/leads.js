@@ -33,6 +33,13 @@ export async function renderLeads(view, { params, isStale }) {
   d.stats.subs.filter((s) => isCampaign(s.ref)).forEach((s) => { byCampaign[s.ref] ||= {}; });
   const campaigns = Object.keys(byCampaign).sort((a, b) => (subsByRef[b] || 0) - (subsByRef[a] || 0) || (byCampaign[b].view_packs || 0) - (byCampaign[a].view_packs || 0));
 
+  // Origen (?ref=) de las visitas y envíos de /clubes y /rallybox-en-mi-club
+  const ORIG = ['clubs_page_view', 'club_form_submit', 'players_page_view', 'club_proposal'];
+  const byOrigin = {};
+  d.stats.events.filter((e) => ORIG.includes(e.name)).forEach((e) => { (byOrigin[e.ref] ||= {})[e.name] = (byOrigin[e.ref]?.[e.name] || 0) + e.n; });
+  const origins = Object.entries(byOrigin).sort((x, y) => (y[1].club_form_submit || 0) + (y[1].club_proposal || 0) - (x[1].club_form_submit || 0) - (x[1].club_proposal || 0)
+    || (y[1].clubs_page_view || 0) + (y[1].players_page_view || 0) - (x[1].clubs_page_view || 0) - (x[1].players_page_view || 0));
+
   box.innerHTML = `
     <div class="mb-4 flex flex-wrap gap-2" role="group" aria-label="Periodo">
       ${[7, 30, 90].map((n) => `<button type="button" class="btn ${n === days ? 'btn-primary' : 'btn-ghost'}" data-days="${n}">${n} días</button>`).join('')}
@@ -65,6 +72,16 @@ export async function renderLeads(view, { params, isStale }) {
           <p class="num mt-2 font-display text-3xl font-extrabold">${pct(totals.club_proposal || 0, totals.players_page_view || 0)}</p>
           <p class="text-xs text-muted">Propuestas ÷ visitas.</p></div>
       </div>
+    </section>
+    <section class="card mb-6 p-5">
+      <h2 class="mb-1 font-display text-xl font-extrabold uppercase">De dónde llegan (${days} días)</h2>
+      <p class="mb-4 text-sm text-muted">Origen de las visitas y de los envíos de las dos páginas de captación: el <code>?ref=</code> del enlace (por ejemplo <code>propon-club</code>, el mensaje que pasan los jugadores al encargado) o «directo» si no lleva ninguno.</p>
+      ${origins.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
+        <thead class="text-xs uppercase text-muted"><tr><th class="py-2 pr-3">Origen</th><th class="py-2 pr-3">Visitas /clubes</th><th class="py-2 pr-3">Formularios de clubs</th><th class="py-2 pr-3">Visitas «en mi club»</th><th class="py-2">Propuestas</th></tr></thead>
+        <tbody>${origins.map(([r, o]) => `<tr class="border-t border-line">
+          <td class="py-3 pr-3 font-semibold">${esc(r || 'directo')}</td><td class="py-3 pr-3 num">${int(o.clubs_page_view)}</td><td class="py-3 pr-3 num">${int(o.club_form_submit)}</td>
+          <td class="py-3 pr-3 num">${int(o.players_page_view)}</td><td class="py-3 num">${int(o.club_proposal)}</td></tr>`).join('')}</tbody></table></div>`
+        : '<p class="text-sm text-muted">Todavía no hay visitas a estas páginas en este periodo.</p>'}
     </section>
     <section class="card mb-6 p-5">
       <h2 class="mb-1 font-display text-xl font-extrabold uppercase">Clubs que piden los jugadores (${int(d.proposals.clubs.length)})</h2>
