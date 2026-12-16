@@ -5,14 +5,15 @@ colors:
   ink: "#0a0a0a"
   ink-raised: "#121312"
   ink-control: "#1b1c1a"
-  paper: "#f3f3ee"
+  paper: "#f2f2ec"
+  graphite: "#2a2b28"
   white: "#ffffff"
   lime: "#c6ff00"
   lime-ink: "#5c7a00"
   lime-soft: "rgba(198,255,0,.14)"
-  muted: "#5c5d57"
+  muted: "#575852"
   muted-on-ink: "#a6a7a1"
-  line: "#e3e4dd"
+  line: "#dcddd5"
   line-on-ink: "#262725"
 typography:
   display:
@@ -112,6 +113,27 @@ components:
     rounded: "{rounded.pill}"
     padding: "5px"
 ---
+
+## RALLYBOX 2.0 · Dirección «Campaña» (vigente desde 12-2026)
+
+Esta sección manda sobre lo que se contradiga más abajo. Los estilos están en `public/css/rb2.css`, que se carga después de `rb.css`.
+
+- **Idea:** una marca deportiva, no una plantilla.
+  - La base es blanca y papel.
+  - El negro profundo se reserva para los momentos de campaña: el inicio, los clubes, el cierre y el pie.
+  - El lima solo aparece donde hay que actuar (comprar), en el pack recomendado y en el subrayado de los títulos.
+- **Forma:**
+  - Esquinas casi rectas: 4 px en los botones, 6–10 px en los bloques.
+  - Botones rectangulares en mayúsculas, con un chip de flecha cuadrado.
+  - Filetes finos en lugar de tarjetas. Las comparativas y las listas van en tabla o con regla, nunca en una rejilla de tarjetas con icono.
+- **Imagen:**
+  - Composiciones propias dibujadas en SVG: la pelota de campaña del inicio, la lista de recepción y la servilleta del origen.
+  - Nunca se presentan como fotos del producto, de los clubes ni de los socios.
+  - Cuando haya fotos reales, sustituyen a esas figuras en el mismo hueco.
+- **Inicio de campaña:** titular enorme a la izquierda, la pelota grande cortada por la derecha, un panel negro con el texto y los botones, y una barra inferior con los datos clave (precio, permanencia, recogida, pago).
+- **Packs:** escaparate blanco con tres columnas unidas por filetes. El recomendado va en negro con acento lima (no todo el bloque en lima). Debajo, una comparativa plegable.
+- **Voz:** frases cortas, de jugador a jugador. Ningún dato que no esté en la configuración. Sin «revolucionamos», «siguiente nivel» ni «solución definitiva».
+
 
 # Design System: RALLYBOX
 

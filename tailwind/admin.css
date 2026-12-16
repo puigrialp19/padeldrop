@@ -10,11 +10,11 @@
 /* Colores de marca como variables: el modo oscuro solo cambia los valores, no las clases. */
 :root {
   color-scheme: light;
-  --pd-page: #f4f5f1;
+  --pd-page: #f2f2ec;
   --pd-card: #ffffff;
   --pd-ink: #0a0a0a;
   --pd-muted: #5b5b5b;
-  --pd-line: #e2e4dd;
+  --pd-line: #dcddd5;
   --pd-soft: #f0f1ec;
   --pd-grid: #e1e0d9;
   /* Un color por pack (paleta validada para daltonismo, orden fijo) */
@@ -53,6 +53,11 @@
   --color-good: #0ca30c;
   --color-warning: #fab219;
   --color-critical: #d03b3b;
+  /* RALLYBOX 2.0: esquinas más rectas, como la web */
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
 }
 
 @layer base {

@@ -74,7 +74,7 @@ ${aside}
 </main>
 <footer><div class="wrap cfoot">
 <div><a href="/" class="lg" aria-label="RALLYBOX" style="height:58px;width:150px"></a><p>Tu pádel. Siempre a punto.</p></div>
-<nav aria-label="Enlaces"><a href="/#planes">Packs</a><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a><a href="/blog/">Blog</a><a href="/clubes">RALLYBOX para clubes</a><a href="/rallybox-en-mi-club">¿Quieres RALLYBOX en tu club?</a><a href="/#faq">Preguntas frecuentes</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav>
+<nav aria-label="Enlaces"><a href="/#planes">Packs</a><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a><a href="/blog/">Blog</a><a href="/clubes">RALLYBOX para clubes</a><a href="/rallybox-en-mi-club">¿Quieres RALLYBOX en tu club?</a><a href="/nosotros">Sobre nosotros</a><a href="/#faq">Preguntas frecuentes</a><a href="mailto:${EMAIL}">${EMAIL}</a></nav>
 <nav aria-label="Legal"><a href="/#/aviso-legal">Aviso legal</a><a href="/#/privacidad">Política de privacidad</a><a href="/#/cookies">Política de cookies</a><a href="/#/condiciones">Condiciones de contratación</a><a href="/#/envios">Envíos</a><a href="/#/devoluciones">Devoluciones y desistimiento</a><a href="/#/garantia">Garantía</a><a href="/#/avis-legal" lang="ca">Textos legals en català</a></nav>
 </div></footer>
 <script src="/js/chat.js" defer></script>
@@ -118,7 +118,7 @@ write('blog/index.html', layout({
 }));
 
 // 4 · sitemap.xml
-const urls = [['/', today, '1.0'], [sub.path, today, '0.9'], ['/clubes', today, '0.8'], ['/rallybox-en-mi-club', today, '0.7'], ['/blog/', today, '0.6'], ...sorted.map((p) => [`/blog/${p.slug}`, p.updated || p.date, '0.6'])];
+const urls = [['/', today, '1.0'], [sub.path, today, '0.9'], ['/clubes', today, '0.8'], ['/rallybox-en-mi-club', today, '0.7'], ['/nosotros', today, '0.5'], ['/blog/', today, '0.6'], ...sorted.map((p) => [`/blog/${p.slug}`, p.updated || p.date, '0.6'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, d, pr]) => `  <url><loc>${SITE}${u}</loc><lastmod>${d}</lastmod><priority>${pr}</priority></url>`).join('\n')}
@@ -152,6 +152,7 @@ ${CLUBS.map(([n, a]) => `- ${n}: ${a}`).join('\n')}
 - [Suscripción de bolas de pádel](${SITE}${sub.path}): cómo funciona, precios, envíos y preguntas frecuentes
 - [RALLYBOX para clubes](${SITE}/clubes): colaboración con clubes de pádel. El club deja una lista de inscripción en recepción, RALLYBOX recoge las inscripciones el día 25 y entrega los pedidos en el club el día 1 del mes siguiente. El club no compra mercancía, no guarda stock ni prepara pedidos, y recibe una parte del beneficio de las ventas (propuesta inicial orientativa: 30 % club y 70 % RALLYBOX, negociable).
 - [¿Quieres RALLYBOX en tu club?](${SITE}/rallybox-en-mi-club): los jugadores proponen su club de pádel, gratis y sin compromiso, y pueden enviar al encargado un mensaje ya escrito.
+- [Sobre nosotros](${SITE}/nosotros): quién hay detrás de RALLYBOX (dos socios de Guissona, Lleida), por qué nació y cómo trabaja.
 - [Blog](${SITE}/blog/): guías sobre bolas y grips de pádel
 ${sorted.map((p) => `- [${p.h1}](${SITE}/blog/${p.slug}): ${p.description}`).join('\n')}
 `);

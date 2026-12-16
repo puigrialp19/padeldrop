@@ -30,6 +30,7 @@
 <link rel="preload" href="/assets/img/logo-rallybox.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="/css/fonts-local.css">
 <link rel="stylesheet" href="/css/rb.css">
+<link rel="stylesheet" href="/css/rb2.css">
 <script src="/js/boot.js"></script>
 </head>
 <body>
@@ -56,14 +57,13 @@
 <div class="wrap nav">
 <a href="/#inicio" class="lg" aria-label="RALLYBOX, ir al inicio"></a>
 <nav class="menu" id="lk" aria-label="Principal">
-<a href="/#inicio">Inicio</a>
 <a href="/#planes">Packs</a>
 <a href="/#como">Cómo funciona</a>
 <a href="/clubes" aria-current="page">Clubes</a>
-<a href="/#faq">FAQ</a>
-<a href="/#contacto">Contacto</a>
+<a href="/nosotros">Nosotros</a>
+<a href="/#faq">Ayuda</a>
 <a class="acc-m" href="/#mi-cuenta">Mi cuenta</a>
-<a class="btn sm" href="/#planes">Elige tu pack<span class="bi"><svg><use href="#i-arrow"/></svg></span></a>
+<a class="btn sm" href="/#planes">Elige tu Rallybox<span class="bi"><svg><use href="#i-arrow"/></svg></span></a>
 </nav>
 <button class="ico-btn burger" id="bg" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="lk"><i></i></button>
 </div>
@@ -78,11 +78,10 @@
 <path class="cl" d="M700 1000L950 250H1450L1700 1000"/><path class="cl" d="M900 400H1500M793 720H1607M1200 400V720"/><path class="cn" d="M860 520H1540"/>
 </svg>
 <div class="wrap" id="hg">
-<p class="kicker fade" style="--d:.1s"><b>RALLYBOX</b> Para clubes de pádel</p>
-<h1 class="h1 h1w" id="t-ch"><span class="l"><span>Tu club de pádel</span></span><span class="l"><span style="--d:.12s"><em class="lime">gana sin stock.</em></span></span></h1>
-<p class="lead fade" style="--d:.5s">Pelotas HEAD y overgrips por suscripción para tus jugadores. Tú pones una lista en recepción. Nosotros recogemos los pedidos, los llevamos al club y compartimos el beneficio contigo.</p>
+<h1 class="h1 h1w" id="t-ch"><span class="l"><span>Tu club ofrece más.</span></span><span class="l"><span style="--d:.12s"><em class="lime">RALLYBOX se encarga del resto.</em></span></span></h1>
+<p class="lead fade" style="--d:.5s">Un nuevo servicio para tus jugadores, sin gestionar stock ni preparar pedidos. Tú pones una lista en recepción; nosotros llevamos las pelotas HEAD y los overgrips al club y compartimos el beneficio contigo.</p>
 <div class="ctas fade" style="--d:.65s">
-<a class="btn" href="#formulario">Quiero información<span class="bi"><svg><use href="#i-arrow"/></svg></span></a>
+<a class="btn" href="#formulario">Quiero colaborar<span class="bi"><svg><use href="#i-arrow"/></svg></span></a>
 <a class="btn ghost" href="https://wa.me/34682794409" target="_blank" rel="noopener" data-wa="club">Hablar por WhatsApp<span class="bi"><svg style="fill:currentColor;stroke:none"><use href="#i-wa"/></svg></span></a>
 </div>
 <div class="cstats fade" style="--d:.8s">
@@ -93,8 +92,20 @@
 </div>
 </section>
 
+<section class="sec ps" id="problema" aria-labelledby="t-ps"><div class="wrap">
+<h2 id="t-ps" class="rv">Lo que pasa hoy</h2>
+<div class="ps-g">
+<ol class="ps-l rv">
+<li>Tus jugadores gastan pelotas y grips cada semana.</li>
+<li>Para reponerlos van a una tienda, piden por internet o lo dejan para otro día.</li>
+<li>Vender material en recepción obliga a comprar stock, guardarlo y controlarlo.</li>
+</ol>
+<div class="ps-s rv" style="--d:.1s"><p class="ps-k">Con RALLYBOX</p><p>El jugador se apunta en la lista del club, nosotros preparamos su caja y la dejamos en recepción el día 1. El club no compra nada y se lleva una parte del beneficio.</p></div>
+</div>
+</div></section>
+
 <section class="sec sec-paper" id="como-clubes" aria-labelledby="t-cc"><div class="wrap">
-<div class="shead"><div><p class="kicker"><b>01</b> Cómo funciona</p><h2 id="t-cc" class="rv">Un mes con<br>RALLYBOX.</h2></div><p class="rv" style="--d:.1s">Tu club pone el punto de encuentro con los jugadores. Del resto nos ocupamos nosotros, siempre en las mismas fechas.</p></div>
+<div class="shead"><div><h2 id="t-cc" class="rv">Un mes con<br>RALLYBOX.</h2></div><p class="rv" style="--d:.1s">Tu club pone el punto de encuentro con los jugadores. Del resto nos ocupamos nosotros, siempre en las mismas fechas.</p></div>
 <ol class="phases rv" id="phases">
 <li class="phase"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M8.5 11h7M8.5 15h5"/></svg></span><small>Todo el mes</small><h3>Lista en recepción</h3><p>Dejamos una lista de inscripción en el club. Cada jugador apunta su nombre y el pack que quiere.</p></li>
 <li class="phase"><span class="pi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg></span><small>Día 25</small><h3>Recogemos la lista</h3><p>RALLYBOX recoge las inscripciones del mes y prepara el pedido de cada jugador.</p></li>
@@ -104,7 +115,7 @@
 </div></section>
 
 <section class="sec sec-ink" id="beneficios-club" aria-labelledby="t-bc"><div class="wrap">
-<div class="shead"><div><p class="kicker"><b>02</b> Beneficios para el club</p><h2 id="t-bc" class="rv">Todo lo bueno.<br><em class="lime">Nada del trabajo.</em></h2></div><p class="rv" style="--d:.1s">Un servicio que tus jugadores agradecen y que no ocupa ni un metro de almacén.</p></div>
+<div class="shead"><div><h2 id="t-bc" class="rv">Todo lo bueno.<br><em class="lime">Nada del trabajo.</em></h2></div><p class="rv" style="--d:.1s">Un servicio que tus jugadores agradecen y que no ocupa ni un metro de almacén.</p></div>
 <div class="cben">
 <article class="cb rv"><p class="bigt">Ingresos <em>extra</em></p><p>El club participa en el beneficio de lo que compran sus jugadores, todos los meses que colaboremos.</p></article>
 <article class="cb rv" style="--d:.08s"><p class="bigt">Cero inversión <em>en stock</em></p><p>No compras mercancía por adelantado ni necesitas espacio para guardarla. Nada se queda sin vender.</p></article>
@@ -114,7 +125,7 @@
 </div></section>
 
 <section class="sec" id="calculadora" aria-labelledby="t-calc"><div class="wrap">
-<div class="shead"><div><p class="kicker"><b>03</b> Haz números</p><h2 id="t-calc" class="rv">¿Cuánto mueve<br>tu club?</h2></div><p class="rv" style="--d:.1s">Pon cuántos jugadores crees que se apuntarían a cada pack y mira las ventas que genera tu club cada mes. Los precios son los de la web, con IVA.</p></div>
+<div class="shead"><div><h2 id="t-calc" class="rv">¿Cuánto mueve<br>tu club?</h2></div><p class="rv" style="--d:.1s">Pon cuántos jugadores crees que se apuntarían a cada pack y mira las ventas que genera tu club cada mes. Los precios son los de la web, con IVA.</p></div>
 <div class="calc rv" id="calc">
 <div class="cin">
 <p class="clab">Jugadores apuntados por pack</p>
@@ -135,7 +146,7 @@
 </div></section>
 
 <section class="sec sec-ink" id="comparativa" aria-labelledby="t-cmp"><div class="wrap">
-<div class="shead"><div><p class="kicker"><b>04</b> Comparativa</p><h2 id="t-cmp" class="rv">Vender por tu cuenta<br><em class="lime">o con RALLYBOX.</em></h2></div><p class="rv" style="--d:.1s">Muchos clubes ya venden pelotas en recepción. Esta es la diferencia.</p></div>
+<div class="shead"><div><h2 id="t-cmp" class="rv">Vender por tu cuenta<br><em class="lime">o con RALLYBOX.</em></h2></div><p class="rv" style="--d:.1s">Muchos clubes ya venden pelotas en recepción. Esta es la diferencia.</p></div>
 <div class="cmpw rv">
 <table class="cmp">
 <caption class="sr">Diferencias entre vender material por cuenta del club y colaborar con RALLYBOX</caption>
@@ -153,7 +164,7 @@
 </div></section>
 
 <section class="sec colab" id="colaboradores" aria-labelledby="t-colab"><div class="wrap">
-<div class="colh"><div><p class="kicker"><b>05</b> Clubes colaboradores</p><h2 id="t-colab" class="rv">Clubes que ya trabajan <em class="lime-ink">con RALLYBOX</em></h2></div>
+<div class="colh"><div><h2 id="t-colab" class="rv">Clubes que ya trabajan <em class="lime-ink">con RALLYBOX</em></h2></div>
 <p class="rv" style="--d:.08s">Sus jugadores ya recogen su caja en el club, sin gastos de envío.</p></div>
 <ul class="colg">
 <li class="colc rv"><div class="colo"><img src="/assets/img/interpadel-logo.jpg" alt="Interpàdel" width="640" height="575" loading="lazy" decoding="async"></div><div class="colt"><b>Interpàdel</b><span>Guissona · Tàrrega · Golmés</span><em>Colabora</em></div></li>
@@ -165,8 +176,8 @@
 
 <section class="sec sec-ink" id="formulario" aria-labelledby="t-fm"><div class="wrap fwrap">
 <div class="side">
-<p class="kicker"><b>06</b> Hablemos</p>
-<h2 id="t-fm" class="rv">Quiero<br>información</h2>
+
+<h2 id="t-fm" class="rv">Quiero<br>colaborar</h2>
 <p>Déjanos el nombre del club y un teléfono. Te contactamos como prefieras para explicarte la colaboración y adaptarla a tu club. Sin compromiso.</p>
 <ul class="contact">
 <li><a href="https://wa.me/34682794409" target="_blank" rel="noopener" data-wa="club"><svg aria-hidden="true" style="fill:var(--ink);stroke:none"><use href="#i-wa"/></svg><span><b>WhatsApp</b><span>+34 682 79 44 09</span></span></a></li>
@@ -201,7 +212,7 @@
 
 <section class="sec" id="faq-clubes" aria-labelledby="t-fq"><div class="wrap faqg">
 <div class="side">
-<p class="kicker"><b>07</b> Preguntas de clubes</p>
+
 <h2 id="t-fq" class="rv">Lo que nos<br>preguntan</h2>
 <p>Respuestas claras. Lo que no está aquí, lo hablamos contigo. Si quieres comparar opciones, lee nuestra guía <a class="lnk" href="/blog/ingresos-extra-club-padel-sin-stock">ingresos extra para un club de pádel sin stock</a>.</p>
 <a class="btn dark" href="#formulario">Hablemos<span class="bi"><svg><use href="#i-arrow"/></svg></span></a>
@@ -223,7 +234,7 @@
 
 <section class="sec sec-lime" id="jugadores" aria-labelledby="t-pj"><div class="wrap pband">
 <div>
-<p class="kicker"><b>08</b> ¿Eres jugador?</p>
+
 <h2 id="t-pj">¿Quieres RALLYBOX<br>en tu club?</h2>
 <p>Propón tu club en un minuto o pásale el mensaje al encargado por WhatsApp. Si tu club se suma, recogerás tus pelotas allí sin gastos de envío.</p>
 </div>
@@ -244,10 +255,11 @@
 <footer class="foot" id="contacto">
 <div class="wrap">
 <div class="fgrid">
-<div><a href="/#inicio" class="lg" aria-label="RALLYBOX, ir al inicio"></a><p class="claim">Tu pádel.<br><em>Siempre a punto.</em></p></div>
-<div><h4>Rallybox</h4><ul><li><a href="/#planes">Packs</a></li><li><a href="/#como">Cómo funciona</a></li><li><a href="/#recomendador">¿Qué pack necesito?</a></li><li><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a></li><li><a href="/blog/">Blog de pádel</a></li><li><a href="/#mi-cuenta">Mi cuenta</a></li></ul></div>
-<div><h4>Clubes</h4><ul><li><a href="/clubes">Colabora con Rallybox</a></li><li><a href="/clubes#formulario">Solicitar información</a></li><li><a href="/#recogida">Puntos de recogida</a></li><li><a href="/clubes#faq-clubes">Preguntas de clubes</a></li><li><a href="/rallybox-en-mi-club">¿Quieres RALLYBOX en tu club?</a></li></ul></div>
-<div><h4>Contacto</h4><ul><li><a href="mailto:rallyboox@gmail.com">rallyboox@gmail.com</a></li><li><a href="https://wa.me/34682794409" target="_blank" rel="noopener" data-wa="cliente">WhatsApp · +34 682 79 44 09</a></li><li>Guissona (Lleida)</li></ul></div>
+<div class="f-brand"><a href="/#inicio" class="lg" aria-label="RALLYBOX, ir al inicio"></a><p class="f-d">Suscripción de pelotas HEAD y overgrips de pádel. A domicilio, en Correos o en tu club. Desde Guissona (Lleida).</p>
+<ul class="f-soc"><li><a href="https://www.instagram.com/rallybox.padel/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://x.com/rallyboxpadel" target="_blank" rel="noopener">X</a></li><li><a href="https://wa.me/34682794409" target="_blank" rel="noopener" data-wa="cliente">WhatsApp</a></li></ul></div>
+<div><h4>Tienda</h4><ul><li><a href="/#planes">Packs</a></li><li><a href="/#comparativa">Comparar packs</a></li><li><a href="/#recomendador">¿Qué pack necesito?</a></li><li><a href="/suscripcion-bolas-padel">Suscripción de bolas de pádel</a></li><li><a href="/#mi-cuenta">Mi cuenta</a></li></ul></div>
+<div><h4>Clubes</h4><ul><li><a href="/clubes">Colabora con RALLYBOX</a></li><li><a href="/clubes#formulario">Solicitar información</a></li><li><a href="/#recogida">Puntos de recogida</a></li><li><a href="/rallybox-en-mi-club">Propón RALLYBOX en tu club</a></li></ul></div>
+<div><h4>RALLYBOX</h4><ul><li><a href="/nosotros">Sobre nosotros</a></li><li><a href="/#faq">Preguntas frecuentes</a></li><li><a href="/blog/">Blog de pádel</a></li><li><a href="mailto:rallyboox@gmail.com">rallyboox@gmail.com</a></li><li><a href="https://wa.me/34682794409" target="_blank" rel="noopener" data-wa="cliente">+34 682 79 44 09</a></li></ul></div>
 </div>
 <div class="fbase">
 <p>© 2026 RALLYBOX · Pau Vilardosa Armengol · NIF 78103597J · Avinguda Onze de Setembre, 35, 25210 Guissona (Lleida)</p>
