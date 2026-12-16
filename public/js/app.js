@@ -8,10 +8,11 @@ var pl=document.getElementById("pl");
 var full=function(u){return !!(u&&u.start&&u.player&&u.pro)};
 var linksOf=function(kind,m){return ((window.LINKS||{})[kind]||{})[m]};
 var CLUBS=(CONFIG.pickupClubs||[]).join(", ").replace(/, ([^,]*)$/," o $1");
+/* La recogida gratis en el club va la primera: es la ventaja que una tienda no puede ofrecer. */
 var DLV_ALL=[
+  {id:"club",ship:0,title:"Recogida en tu club",desc:"Tu caja te espera en el club el día 1. Solo para jugadores de "+CLUBS+"; eliges el club al pagar.",what:"Recogida en club",li:"recogida gratis en tu club*"},
   {id:"home",ship:CONFIG.shipping,title:"Envío a domicilio",desc:"Te llega a casa.",what:"Envío a domicilio",li:"envío a domicilio"},
-  {id:"office",ship:CONFIG.officeShipping,title:"Oficina de Correos o CityPaq",desc:"Lo recoges en la oficina o el locker CityPaq que indiques al pagar (si no, el más cercano a tu dirección).",what:"Envío a Correos o CityPaq",li:"recogida en Correos o CityPaq"},
-  {id:"club",ship:0,title:"Recogida en tu club",desc:"Solo para jugadores de "+CLUBS+". Eliges el club al pagar.",what:"Recogida en club",li:"recogida gratis en tu club*"}
+  {id:"office",ship:CONFIG.officeShipping,title:"Oficina de Correos o CityPaq",desc:"Lo recoges en la oficina o el locker CityPaq que indiques al pagar (si no, el más cercano a tu dirección).",what:"Envío a Correos o CityPaq",li:"recogida en Correos o CityPaq"}
 ];
 /* Frecuencia: meses entre cajas. Mismo precio por caja; solo cambia cada cuánto se envía y se cobra. */
 var FREQS=[1,2,3].filter(function(m){return full(linksOf("home",m))});
@@ -20,7 +21,7 @@ var each=function(m){return m===1?"cada mes":"cada "+m+" meses"};
 var per=function(m){return m===1?"mes":m+" meses"};
 var cap=function(s){return s.charAt(0).toUpperCase()+s.slice(1)};
 function dlvList(){return DLV_ALL.filter(function(d){return full(linksOf(d.id,freq))})}
-function dlvOf(id){var l=dlvList();return l.filter(function(d){return d.id===id})[0]||l[0]}
+function dlvOf(id){var l=dlvList();return l.filter(function(d){return d.id===id})[0]||l.filter(function(d){return d.id!=="club"})[0]||l[0]}
 var CLUB=dlvList().some(function(d){return d.id==="club"});
 var DLV_LI=cap(dlvList().map(function(d){return d.li}).join(", ").replace(/, ([^,]*)$/," o $1"));
 function planOf(id){return PLANS.filter(function(x){return x.id===id})[0]}

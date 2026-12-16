@@ -15,6 +15,8 @@ export function syncPrices(root) {
   const val = {
     ...Object.fromEntries(pr.packs.map((p) => [p.slug, txt(p.cents)])),
     from: txt(min), 'ship-home': txt(pr.shipping.home), 'ship-office': txt(pr.shipping.office),
+    // Descuento de la lista física del club («1 €» si es un número redondo de euros)
+    'club-off': (pr.clubListDiscountCents ?? 100) % 100 === 0 ? `${(pr.clubListDiscountCents ?? 100) / 100} €` : txt(pr.clubListDiscountCents),
   };
 
   const file = path.join(pub, 'index.html');
