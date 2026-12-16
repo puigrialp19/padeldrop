@@ -659,3 +659,8 @@ fieldset{min-width:0}
   .cmp td:last-child::before{width:auto;height:auto;border-radius:0;background:none;margin:0 0 4px;vertical-align:baseline;color:var(--lime)}
 }
 @media (max-width:640px){.cmp td:last-child::before{content:attr(data-l);display:block}}
+
+/* «Cómo funciona» compacto: va después de los packs y no debe alargar la portada */
+#como{padding:clamp(64px,8vw,110px) 0}
+#como .step .n{font-size:clamp(64px,7vw,96px);margin-bottom:22px}
+@media (max-width:900px){#como .steps{gap:30px}#como .step .n{font-size:52px;margin-bottom:12px}#como .step .si{width:46px;height:46px;padding:11px;margin-bottom:14px}#como .step h3{margin-bottom:6px}}
