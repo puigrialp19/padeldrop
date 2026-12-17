@@ -137,7 +137,7 @@ app.get('/clubes/:slug', clubLanding);
 // 5) Web pública.
 // Caché: imágenes y fuentes 7 días (no cambian de nombre a menudo); HTML, CSS y JS se revalidan siempre (ETag).
 // llms.txt se sirve como texto plano en UTF-8.
-const LONG = /\.(?:png|jpe?g|webp|avif|svg|ico|woff2?)$/i;
+const LONG = /\.(?:png|jpe?g|webp|avif|svg|ico|woff2?|mp4)$/i;
 app.use(publicHeaders, express.static(config.paths.public, { extensions: ['html'], setHeaders(res, file) {
   if (LONG.test(file)) res.set('Cache-Control', 'public, max-age=604800');
   if (file.endsWith('llms.txt')) res.set('Content-Type', 'text/plain; charset=utf-8');

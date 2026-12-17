@@ -38,6 +38,18 @@
   window.RB = { track: track, closeMenu: closeMenu, ref: ref };
 
   /* ---------- Entrada del hero y revelado al hacer scroll ---------- */
+  /* Vídeo de portada: se reproduce una vez y se queda en el último fotograma (la caja).
+     Con «reducir movimiento» o ahorro de datos no se reproduce: se muestra directamente la caja. */
+  var hv = $('#hvid');
+  if (hv) {
+    var still = reduce || (navigator.connection && navigator.connection.saveData);
+    if (still) {
+      hv.removeAttribute('autoplay'); hv.pause(); hv.poster = '/media/hero-end.jpg';
+      var toEnd = function () { if (hv.duration) hv.currentTime = hv.duration - 0.05; };
+      if (hv.readyState >= 1) toEnd(); else hv.addEventListener('loadedmetadata', toEnd, { once: true });
+    }
+    else { var p = hv.play && hv.play(); if (p && p.catch) p.catch(function () { hv.poster = '/media/hero-end.jpg'; }); }
+  }
   var hg = $('#hg');
   if (hg) requestAnimationFrame(function () { requestAnimationFrame(function () { hg.classList.add('ready'); }); });
   var targets = $$('.rv, .steps, .phases');

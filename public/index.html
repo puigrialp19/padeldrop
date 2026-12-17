@@ -29,6 +29,7 @@
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/img/logo-rallybox.webp" as="image" type="image/webp">
+<link rel="preload" href="/media/hero-start.jpg" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/css/fonts-local.css">
 <link rel="stylesheet" href="/css/rb.css">
 <link rel="stylesheet" href="/css/rb2.css">
@@ -73,25 +74,13 @@
 
 <main id="top">
 <span id="contenido"></span>
-<!-- 1 · INICIO. Composición propia: la pelota está dibujada en SVG y no es una foto del producto. Para poner una foto real, sustituye <figure class="hx-art"> por un <img> y deja el mismo hueco. -->
+<!-- 1 · INICIO. Vídeo de portada (10 s, sin sonido, se reproduce una vez y se queda en la caja). Archivos en /media: hero-854.mp4 (móvil), hero-1280.mp4 (escritorio), hero-start.jpg y hero-end.jpg. -->
 <section class="hero hx" id="inicio" aria-labelledby="t-hero">
-<figure class="hx-art" aria-hidden="true">
-<svg viewBox="0 0 900 900">
-<defs>
-<radialGradient id="hxb" cx="36%" cy="30%" r="74%"><stop offset="0" stop-color="#eeff8c"/><stop offset=".38" stop-color="#c6ff00"/><stop offset=".8" stop-color="#83ad00"/><stop offset="1" stop-color="#4a6300"/></radialGradient>
-<radialGradient id="hxs" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-<filter id="hxf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .28 0"/></filter>
-<clipPath id="hxc"><circle cx="450" cy="420" r="380"/></clipPath>
-</defs>
-<ellipse cx="470" cy="850" rx="320" ry="30" fill="url(#hxs)"/>
-<circle cx="450" cy="420" r="380" fill="url(#hxb)"/>
-<g clip-path="url(#hxc)">
-<rect width="900" height="900" filter="url(#hxf)"/>
-<path d="M120 160c210 120 230 400 30 560M780 160c-210 120-230 400-30 560" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="30" stroke-linecap="round" transform="translate(7 9)"/>
-<path d="M120 160c210 120 230 400 30 560M780 160c-210 120-230 400-30 560" fill="none" stroke="#f7f9ef" stroke-width="22" stroke-linecap="round"/>
-<circle cx="450" cy="420" r="380" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="44"/>
-</g>
-</svg>
+<figure class="hx-art hx-vid" aria-hidden="true">
+<video id="hvid" autoplay muted playsinline preload="auto" poster="/media/hero-start.jpg" disablepictureinpicture disableremoteplayback>
+<source src="/media/hero-854.mp4" type="video/mp4" media="(max-width: 980px)">
+<source src="/media/hero-1280.mp4" type="video/mp4">
+</video>
 </figure>
 <div class="wrap hx-in" id="hg">
 <h1 class="h1 hx-h" id="t-hero"><span class="a"><span class="l"><span>Tú juega.</span></span></span><span class="b"><span class="l"><span style="--d:.07s">Del material</span></span><span class="l"><span style="--d:.13s">nos encargamos</span></span><span class="l"><span style="--d:.18s">nosotros.</span></span></span></h1>
