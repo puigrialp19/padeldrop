@@ -431,3 +431,7 @@ dialog.modal:not([open])::backdrop{transition-duration:.18s}
 }
 @media (prefers-reduced-motion:reduce){.js .hx-vid{transform:translateY(-50%)!important}}
 @media (prefers-reduced-motion:reduce) and (max-width:980px){.js .hx-vid{transform:none!important}}
+/* Alternativa al vídeo cuando el móvil bloquea la reproducción automática: misma animación como imagen */
+.hx-vid .hx-anim{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#0b0c0a}
+/* Sin el botón de «play» que algunos móviles dibujan encima del vídeo */
+.hx-vid video::-webkit-media-controls,.hx-vid video::-webkit-media-controls-start-playback-button,.hx-vid video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}
