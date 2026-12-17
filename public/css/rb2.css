@@ -435,20 +435,33 @@ dialog.modal:not([open])::backdrop{transition-duration:.18s}
 .hx-vid .hx-anim{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#0b0c0a}
 /* Sin el botón de «play» que algunos móviles dibujan encima del vídeo */
 .hx-vid video::-webkit-media-controls,.hx-vid video::-webkit-media-controls-start-playback-button,.hx-vid video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}
-
-/* /clubes: vídeo de recepción en la cabecera. Escritorio: texto a la izquierda y vídeo a la derecha. Móvil: vídeo arriba. */
-.chero-vid{margin:0}
-.chero-vid .cv-f{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#151613;border:1px solid rgba(255,255,255,.1)}
-.chero-vid video,.chero-vid .hx-anim{display:block;width:100%;height:100%;object-fit:cover}
-.chero-vid figcaption{font-size:12px;color:#8d8e88;margin-top:10px}
+/* /clubes · cabecera con vídeo. Escritorio: titular | texto y botones; debajo el vídeo a todo el ancho; luego las cifras.
+   Móvil: el vídeo arriba de borde a borde, luego el texto. */
+.chero{padding:calc(var(--hh) + clamp(36px,5vw,72px)) 0 clamp(56px,7vw,96px)}
+.chero-t{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px clamp(40px,5vw,88px);align-items:end}
+.chero h1.h1w{font-size:clamp(44px,5vw,88px);line-height:.88;max-width:none;margin:0}
+.chero h1.h1w .l:first-child{white-space:nowrap}
+.chero-a .lead{margin:0 0 24px;max-width:46ch;font-size:clamp(15.5px,1.15vw,17px);color:#c9cac4}
+.chero-a .ctas{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;max-width:340px}
+.chero-a .ctas .btn{justify-content:space-between}
+.chero-a .btn{white-space:nowrap}
+.chero-vid{margin:clamp(32px,4vw,56px) 0 0}
+.chero-vid .cv-f{position:relative;aspect-ratio:2/1;border-radius:var(--r-lg);overflow:hidden;background:#151613}
+.chero-vid video,.chero-vid .hx-anim{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.chero-vid figcaption{position:absolute;left:14px;bottom:14px;z-index:1;padding:6px 10px;border-radius:3px;background:rgba(10,10,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:600 11px/1.2 var(--bd);letter-spacing:.08em;text-transform:uppercase;color:#d8d9d3}
+.chero-vid{position:relative}
 .chero-vid video::-webkit-media-controls,.chero-vid video::-webkit-media-controls-start-playback-button,.chero-vid video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}
-@media (min-width:981px){
-  .chero #hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px clamp(36px,4vw,64px);align-items:center}
-  .chero #hg .cstats{grid-column:1/-1}
-  .chero .h1w{font-size:clamp(44px,4.8vw,84px);max-width:14ch}
-  .chero{padding-top:calc(var(--hh) + clamp(40px,5vw,72px))}
-}
+.chero .cstats{margin-top:clamp(32px,4vw,52px)}
 @media (max-width:980px){
+  .chero{padding-top:var(--hh)}
   .chero #hg{display:flex;flex-direction:column}
-  .chero-vid{order:-1;margin:0 0 26px}
+  .chero-vid{order:-1;margin:0 calc(-1 * var(--pad)) 28px}
+  .chero-vid .cv-f{aspect-ratio:4/3;border-radius:0}
+  .chero-vid video,.chero-vid .hx-anim{object-position:45% 30%}
+  .chero-vid figcaption{left:var(--pad);bottom:12px}
+  .chero-vid .cv-x{display:none}
+  .chero-t{grid-template-columns:1fr;gap:20px}
+  .chero h1.h1w{font-size:clamp(42px,11.5vw,72px)}
+  .chero-a .ctas{max-width:none}
+  .chero h1.h1w .l:first-child{white-space:normal}
 }
