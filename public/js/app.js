@@ -115,7 +115,7 @@ function drawCart(){
   document.getElementById("ccok").onclick=applyCode;
   document.getElementById("ccode").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();applyCode()}};
   go.onclick=function(e){var m=document.getElementById("cm");
-    if(!(k1.checked&&k2.checked)){e.preventDefault();m.textContent="Marca las dos casillas para continuar."}
+    if(!(k1.checked&&k2.checked)){e.preventDefault();m.textContent="Marca las dos casillas para continuar.";var u=k1.checked?k2:k1,l=u.closest("label");l.classList.remove("need");void l.offsetWidth;l.classList.add("need");l.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});u.focus({preventScroll:true})}
     else if(!payUrl(cart)){e.preventDefault();m.textContent="El pago de este pack aún no está activado. No se ha hecho ningún cargo."}
     else{m.textContent="Se abre el pago seguro de Stripe en una pestaña nueva.";RB.track("begin_checkout",{pack:cart,freq:freq,delivery:d.id})}};
 }

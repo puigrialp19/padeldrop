@@ -256,3 +256,99 @@ h2{font-size:clamp(46px,6.6vw,104px);line-height:.88;letter-spacing:-.012em}
 .plan .kit .plus{font-size:20px;align-self:center}
 @media (max-width:420px){.plan .kit{height:104px}.plan .kit svg{height:68px}.plan .kit .gp{height:32px}}
 .plan:not(.f) .kit{--canb:#d3d4cc;--grip:#fff}
+
+/* =====================================================================
+   Design engineering · packs, recomendador, cesta y Mi cuenta (12-2026)
+   ===================================================================== */
+:root{--ease-out-2:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+.plan .price strong,.res .rp strong,.sum dd,.pcmp td{font-variant-numeric:tabular-nums}
+
+/* ---------- Packs: jerarquía ---------- */
+/* Lo que cambia entre packs (botes y grips) va arriba y con check; lo común a los tres
+   (entrega y renovación) baja de tono para no repetir ruido en cada tarjeta. */
+.plan ul{gap:9px}
+.plan li:nth-child(n+3){font-size:13.5px;color:var(--mut);padding-left:2px}
+.plan li:nth-child(n+3)::before{width:18px;height:2px;margin-top:10px;border-radius:0;background:var(--line)!important;background-image:none!important}
+.plan.f li:nth-child(n+3){color:#a9aaa4}
+.plan.f li:nth-child(n+3)::before{background:#3a3b37!important}
+.plan li:nth-child(3){margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}
+.plan.f li:nth-child(3){border-color:#2c2d2a}
+/* Un solo distintivo en el destacado: la etiqueta «Mejor equilibrio» sustituye a «Pack intermedio» */
+.plan.f .pn small{display:none}
+.plan .badge{margin:0 0 16px}
+@media (min-width:981px){
+  .plan .who{min-height:3.2em}
+  .plan:not(.f) .pn{min-height:106px;align-items:flex-start;justify-content:flex-start}
+  .plan.f .pn{min-height:49px}
+}
+.plan .price strong{letter-spacing:-.02em}
+.plan .btn{transition:background-color .2s ease,border-color .2s ease,transform .16s var(--ease-out-2)}
+.plan .btn:active{transform:scale(.97)}
+
+/* ---------- Recomendador ---------- */
+.opt span{border-radius:var(--r);border-width:1.5px;min-height:104px;transition:border-color .2s ease,background-color .2s ease,transform .16s var(--ease-out-2)}
+.opt:hover span{transform:none}
+@media (hover:hover) and (pointer:fine){.opt:hover span{border-color:var(--ink)}}
+.opt:active span{transform:scale(.97)}
+.opt input:checked+span{box-shadow:inset 0 -4px 0 var(--lime)}
+.res{min-height:380px;border-radius:var(--r-lg)}
+.res .empty{min-height:300px}
+.res.on .in{animation:rin2 .32s var(--ease-out-2) both}
+@keyframes rin2{from{opacity:0;transform:translateY(8px)}}
+.res h3{margin:12px 0 10px}
+.res .rk{height:76px;margin:20px 0}
+.res .btn{transition:background-color .2s ease,transform .16s var(--ease-out-2)}
+.res .btn:active{transform:scale(.97)}
+
+/* ---------- Cesta (panel lateral) y Mi cuenta (modal): entrada y salida en CSS ---------- */
+dialog.sheet,dialog.modal{transition:transform .38s var(--ease-drawer),opacity .25s ease,overlay .38s allow-discrete,display .38s allow-discrete}
+dialog.sheet:not([open]),dialog.modal:not([open]){display:none}
+.sheet[open],.modal[open]{animation:none}
+dialog.sheet:not([open]){transform:translateX(100%);transition-duration:.24s;transition-timing-function:var(--ease-out-2)}
+dialog.modal:not([open]){opacity:0;transform:translateY(8px) scale(.97);transition-duration:.18s}
+@starting-style{dialog.sheet[open]{transform:translateX(100%)}dialog.modal[open]{opacity:0;transform:translateY(12px) scale(.97)}}
+dialog::backdrop{transition:opacity .3s ease,overlay .3s allow-discrete,display .3s allow-discrete;opacity:1}
+dialog:not([open])::backdrop{opacity:0}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+
+.sh-h h3{font-size:30px}
+.sh-x{border-radius:4px;transition:border-color .2s ease,transform .16s var(--ease-out-2)}
+.sh-x:active{transform:scale(.94)}
+.sum{border-radius:var(--r-lg)}
+.dl label{border-radius:var(--r);transition:border-color .2s ease,background-color .2s ease}
+@media (hover:hover) and (pointer:fine){.dl label:hover{border-color:#a9aaa3}}
+.code input,.code button{border-radius:4px}
+/* El botón de pagar siempre a la vista mientras se rellenan las opciones */
+#go{position:sticky;bottom:10px;z-index:2;margin-top:4px;box-shadow:0 10px 28px -12px rgba(10,10,10,.45);transition:background-color .2s ease,color .2s ease,transform .16s var(--ease-out-2)}
+#go:active{transform:scale(.97)}
+/* Desactivado: gris claro y legible, no un lima lavado */
+.btn[aria-disabled="true"]{--b:#e6e7e0;--c:#6d6e68;opacity:1;box-shadow:none}
+.btn[aria-disabled="true"] .bi{background:#cfd0c8;color:#fff}
+.btn[aria-disabled="true"]:active{transform:none}
+
+.modal{border-radius:var(--r-lg)}
+.mh{padding:28px 28px 24px}
+.mh h3{font-size:40px}
+.mh .sh-x{border-color:#3a3b38}
+.mb{padding:8px 28px 26px}
+/* Las cuatro gestiones, como lista con filetes y no como baldosas con iconos de color */
+.agrid{gap:0;margin:0 0 22px;border-top:1px solid var(--line)}
+.agrid li{background:none;border-radius:0;padding:14px 0;border-bottom:1px solid var(--line)}
+.agrid li:nth-child(odd){padding-right:14px;border-right:1px solid var(--line)}
+.agrid li:nth-child(even){padding-left:14px}
+.agrid svg{width:22px;height:22px;padding:0;border-radius:0;background:none;stroke:var(--ink)}
+.asteps span{border-radius:3px}
+@media (max-width:460px){.agrid li:nth-child(odd){padding-right:0;border-right:0}.agrid li:nth-child(even){padding-left:0}}
+
+@media (prefers-reduced-motion:reduce){
+  dialog.sheet,dialog.modal,dialog::backdrop{transition:opacity .2s ease,overlay .2s allow-discrete,display .2s allow-discrete!important}
+  dialog.sheet:not([open]),dialog.modal:not([open]),dialog.sheet[open],dialog.modal[open]{transform:none!important}
+  @starting-style{dialog.sheet[open],dialog.modal[open]{transform:none;opacity:0}}
+  .res.on .in{animation:none}
+}
+/* Si se pulsa pagar sin las casillas: se lleva a la que falta y se marca en lima un momento */
+.chk label.need{animation:need 1.2s var(--ease-out-2)}
+@keyframes need{0%,40%{background:var(--lime-soft);box-shadow:-10px 0 0 var(--lime-soft),10px 0 0 var(--lime-soft)}}
+.btn[aria-disabled="true"],.btn[aria-disabled="true"]:hover,.btn[aria-disabled="true"]:focus-visible{--b:#e6e7e0!important;--c:#6d6e68!important}
+#cm:empty{display:none}
+#cm{font-size:13px;color:var(--mut);margin-top:8px}

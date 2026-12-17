@@ -573,7 +573,7 @@ dialog::backdrop{background:rgba(5,6,4,.66);backdrop-filter:blur(4px)}
 .clb{background:#fff;border:1.5px solid var(--line);border-radius:22px}
 .cpin{background:var(--paper)}
 .lime-ink{color:var(--lime-ink)}
-dialog:not([open]){display:none!important}
+dialog:not([open]){display:none}
 .btn.ghost{--b:transparent;--c:#fff;color:#fff;border-color:rgba(255,255,255,.55)}
 .btn.ghost .bi{background:#fff;color:var(--ink)}.btn.ghost .bi svg{stroke:currentColor}
 .btn.ghost:hover{--b:#fff;color:var(--ink);border-color:#fff}.btn.ghost:hover .bi{background:var(--ink);color:#fff}
