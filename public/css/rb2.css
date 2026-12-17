@@ -352,3 +352,52 @@ dialog:not([open])::backdrop{opacity:0}
 .btn[aria-disabled="true"],.btn[aria-disabled="true"]:hover,.btn[aria-disabled="true"]:focus-visible{--b:#e6e7e0!important;--c:#6d6e68!important}
 #cm:empty{display:none}
 #cm{font-size:13px;color:var(--mut);margin-top:8px}
+
+/* =====================================================================
+   Coreografía (12-2026). Una entrada por contenedor; escalonado corto y no uniforme.
+   ===================================================================== */
+/* 1 · Portada: título (protagonista) → texto → botones → franja. Todo termina en ~0,95 s.
+   Retrasos en el HTML (--d): líneas 0 / .07 / .13 / .18 s, texto .26 s, botones .34 s, franja .42 s. */
+.js .h1 .l>span{transition-duration:.7s;transition-timing-function:var(--ease-out-2)}
+.js .hero .fade{transform:translateY(8px);transition:opacity .5s ease,transform .6s var(--ease-out-2);transition-delay:var(--d,.26s)}
+.js .hero .ctas.fade{transform:translateY(6px)}
+.js .hero .hx-bar.fade{transform:none;transition:opacity .4s ease;transition-delay:var(--d,.42s)}
+/* La franja está fuera de #hg: se enciende cuando el hero tiene .ready (antes se quedaba invisible) */
+.js .hx:has(.ready) .hx-bar.fade{opacity:1}
+/* El balón es decoración: solo aparece (sin desplazarse ni escalar), a la vez que el título */
+.js .hx-art{transform:translateY(-52%);transition:opacity .8s ease}
+@media (max-width:980px){.js .hx-art{transform:none}}
+
+/* 2 · Packs y «Así de simple»: el contenedor no se mueve; entran las piezas.
+   Se usa «translate» (no «transform») para no pisar el realce de PLAYER. */
+.js .plans.rv,.js .hw-l.rv{opacity:1;transform:none;transition:none}
+.js .plans.rv .plan,.js .hw-l.rv>li{opacity:0;translate:0 10px;transition:opacity .45s ease,translate .55s var(--ease-out-2)}
+.js .plans.rv .plan.f{translate:0 16px}
+.js .plans.rv.in .plan,.js .hw-l.rv.in>li{opacity:1;translate:none}
+/* PLAYER primero (es el destacado) y luego hacia fuera: START y PRO casi a la vez */
+.js .plans.rv.in .plan:not(.f){transition-delay:.07s}
+.js .plans.rv.in .plan.f~.plan{transition-delay:.11s}
+/* Pasos en orden de lectura, con huecos que se acortan: 0 / 70 / 120 ms */
+.js .hw-l.rv.in>li:nth-child(2){transition-delay:.07s}
+.js .hw-l.rv.in>li:nth-child(3){transition-delay:.12s}
+
+/* 3 · Recomendador: cambio de pack como fundido cruzado. El resultado anterior sale (150 ms, sin moverse)
+   mientras entra el nuevo; «Te recomendamos» no cambia y por eso no se anima. Mismo pack: no se mueve nada. */
+.res{position:relative}
+.res .in.out{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s ease}
+.res .in.go h3{animation:rc-a .28s var(--ease-out-2) both}
+.res .in.go h3+p,.res .in.go .rk{animation:rc-b .28s var(--ease-out-2) .04s both}
+.res .in.go .rp,.res .in.go .btn,.res .in.go .fine{animation:rc-f .24s ease .07s both}
+.res.on .in{animation:none}
+@keyframes rc-a{from{opacity:0;transform:translateY(8px)}}
+@keyframes rc-b{from{opacity:0;transform:translateY(5px)}}
+@keyframes rc-f{from{opacity:0}}
+
+/* Paneles: el fondo oscuro se va a la vez que el panel, no después */
+dialog.sheet:not([open])::backdrop{transition-duration:.24s}
+dialog.modal:not([open])::backdrop{transition-duration:.18s}
+
+@media (prefers-reduced-motion:reduce){
+  .js .plans.rv .plan,.js .hw-l.rv>li{translate:none!important;transition:opacity .2s ease!important}
+  .res .in.go h3,.res .in.go h3+p,.res .in.go .rk,.res .in.go .rp,.res .in.go .btn,.res .in.go .fine{animation:rc-f .2s ease both}
+}

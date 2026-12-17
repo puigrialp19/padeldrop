@@ -122,12 +122,18 @@
     var shop = window.RBShop; if (!shop) return;
     var n = +e.target.value, id = REC[n], p = shop.plans.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
-    res.classList.remove('on'); void res.offsetWidth; res.classList.add('on');
-    res.innerHTML = '<div class="in"><p class="lab">Te recomendamos</p><h3>' + (p.short || p.name) + '</h3><p>' + WHY[id] + '</p>' +
+    if (res.dataset.pack === id) { track('recommender_result', { pack: id, times: n }); return; }
+    var stale = res.querySelectorAll('.in.out');
+    for (var k = 0; k < stale.length; k++) stale[k].remove();
+    var prev = res.querySelector('.in');
+    if (prev) { prev.setAttribute('aria-hidden', 'true'); prev.style.top = prev.offsetTop + 'px'; prev.style.left = prev.offsetLeft + 'px'; prev.style.width = prev.offsetWidth + 'px'; prev.classList.add('out'); setTimeout(function () { prev.remove(); }, 170); }
+    else res.innerHTML = '';
+    res.dataset.pack = id; res.classList.add('on');
+    res.insertAdjacentHTML('beforeend', '<div class="in go"><p class="lab">Te recomendamos</p><h3>' + (p.short || p.name) + '</h3><p>' + WHY[id] + '</p>' +
       '<div class="rk" role="img" aria-label="' + shop.botes(p.cans) + ' de pelotas y ' + p.grips + ' overgrips">' + shop.kit(p) + '</div>' +
       '<p class="rp"><strong>' + shop.eur(p.price) + '</strong><span>por caja · IVA incluido</span></p>' +
       '<button class="btn" type="button" data-rec="' + id + '">Quiero ' + (p.short || p.name).toUpperCase() + '<span class="bi"><svg><use href="#i-arrow"/></svg></span></button>' +
-      '<p class="fine">Recomendación orientativa: cada jugador gasta las pelotas a un ritmo distinto. Puedes cambiar de pack o de frecuencia cuando quieras.</p></div>';
+      '<p class="fine">Recomendación orientativa: cada jugador gasta las pelotas a un ritmo distinto. Puedes cambiar de pack o de frecuencia cuando quieras.</p></div>');
     track('recommender_result', { pack: id, times: n });
   });
   if (res) res.addEventListener('click', function (e) { var b = e.target.closest('[data-rec]'); if (b && window.RBShop) window.RBShop.select(b.dataset.rec); });
