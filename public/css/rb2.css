@@ -465,3 +465,23 @@ dialog.modal:not([open])::backdrop{transition-duration:.18s}
   .chero-a .ctas{max-width:none}
   .chero h1.h1w .l:first-child{white-space:normal}
 }
+
+/* ---------- Aviso de cookies (js/consent.js). «Aceptar» y «Rechazar» con el mismo peso visual. ---------- */
+.ck{position:fixed;left:16px;bottom:16px;z-index:90;width:min(420px,calc(100vw - 32px));background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:var(--r-lg);padding:18px 18px 16px;box-shadow:0 18px 48px rgba(0,0,0,.35);font-size:14px;line-height:1.5;animation:ck-in .32s var(--ease-out-2) both}
+.ck-t{margin:0 0 4px;font-weight:700;font-size:15px}
+.ck-b{margin:0;color:rgba(255,255,255,.82)}
+.ck-b a{color:var(--lime);text-decoration:underline;text-underline-offset:2px}
+.ck-o{display:grid;gap:10px;margin:14px 0 2px}
+.ck-r{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;cursor:pointer}
+.ck-r input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--lime)}
+.ck-r input:disabled{cursor:not-allowed}
+.ck-r b{display:block;font-weight:600}
+.ck-r small{display:block;color:rgba(255,255,255,.66);font-size:12.5px}
+.ck-a{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ck-btn{appearance:none;font:inherit;font-weight:600;font-size:14px;min-height:42px;padding:8px 10px;border-radius:var(--r);border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer;transition:background-color .15s ease,transform .12s var(--ease-out-2)}
+.ck-btn:hover{background:rgba(255,255,255,.1)}
+.ck-btn:active{transform:scale(.97)}
+.ck-btn:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@keyframes ck-in{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:480px){.ck{left:10px;right:10px;bottom:10px;width:auto}}
+@media (prefers-reduced-motion:reduce){.ck{animation:none}}

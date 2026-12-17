@@ -10,12 +10,14 @@ export const publicHeaders = helmet({
       defaultSrc: ["'self'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:'],
-      scriptSrc: ["'self'"],
-      connectSrc: ["'self'"],
+      // Píxel de Meta: solo se carga si el visitante acepta las cookies publicitarias (public/js/consent.js)
+      imgSrc: ["'self'", 'data:', 'https://www.facebook.com'],
+      scriptSrc: ["'self'", 'https://connect.facebook.net'],
+      connectSrc: ["'self'", 'https://www.facebook.com', 'https://connect.facebook.net'],
       // Mapa de Google de los puntos de recogida (solo se carga si el visitante pulsa «Ver en Google Maps»)
-      frameSrc: ['https://www.google.com', 'https://maps.google.com'],
-      formAction: ["'self'", 'https://buy.stripe.com', 'https://billing.stripe.com'],
+      // + www.facebook.com: el píxel envía algunos eventos con un formulario dentro de un iframe oculto
+      frameSrc: ['https://www.google.com', 'https://maps.google.com', 'https://www.facebook.com'],
+      formAction: ["'self'", 'https://buy.stripe.com', 'https://billing.stripe.com', 'https://www.facebook.com'],
       upgradeInsecureRequests: config.isProd ? [] : null,
     },
   },

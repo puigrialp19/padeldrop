@@ -7,6 +7,9 @@ var CONFIG={
   /* Clubs donde se puede recoger gratis (tienen que coincidir con server/services/clubs.js). */
   pickupClubs:["Interpàdel Guissona","Interpàdel Tàrrega","Interpàdel Golmés","Sió Pàdel Indoor","La Noguera Pàdel Indoor"],
   interpadel:{enabled:true,subDiscount:"10 % en el pack del primer cobro",productDiscount:"",codes:["INTERPADEL-GUISSONA-TARREGA-GOLMES-3"],conditions:"Descuento del 10 % sobre el precio del pack en el primer cobro, para nuevos suscriptores socios de Interpàdel. No se aplica a los gastos de envío ni se acumula con otros descuentos. Introduce el código al pagar."},
+  /* ID del píxel de Meta (Administrador de eventos → conjunto de datos «RALLYBOX web»). Vacío = sin píxel ni aviso de cookies.
+     Solo se carga si el visitante lo acepta en el aviso (js/consent.js). */
+  metaPixel:"1512060770862828",
   portalUrl:"https://billing.stripe.com/p/login/7sY28t0Ja8Ca88jgRgeZ200",
   /* Envío a domicilio (€/mes). Lo actualiza "npm run stripe:setup" junto con los enlaces. */
   shipping:2.75,

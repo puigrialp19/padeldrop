@@ -10,12 +10,15 @@
 
   /* ---------- Medición ----------
      1) window.dataLayer: listo para Google Tag Manager / GA4 si se instala en el futuro (hoy no hay ninguno).
-     2) /api/event: recuento ANÓNIMO por día y origen en nuestra base de datos (sin cookies ni identificadores). */
+     2) /api/event: recuento ANÓNIMO por día y origen en nuestra base de datos (sin cookies ni identificadores).
+     3) Píxel de Meta, solo con consentimiento del visitante (js/consent.js). */
   window.dataLayer = window.dataLayer || [];
   function track(name, data) {
     data = data || {};
     var r = data.ref || ref;
     try { window.dataLayer.push(Object.assign({ event: name, rb_ref: r || undefined }, data)); } catch (e) {}
+    // Píxel de Meta: solo actúa si el visitante lo ha aceptado en el aviso de cookies (js/consent.js).
+    try { window.RBconsent && window.RBconsent.ads(name, data); } catch (e) {}
     if (navigator.webdriver || !window.fetch) return;
     fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, ref: r, pack: data.pack, freq: data.freq, delivery: data.delivery, times: data.times, audience: data.audience }), keepalive: true, credentials: 'same-origin' }).catch(function () {});
   }

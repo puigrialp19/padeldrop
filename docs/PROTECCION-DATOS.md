@@ -49,7 +49,7 @@ Hay que tenerlo aunque seáis pocos, porque tratáis datos de clientes de forma 
 | Garantía legal de 3 años | Hecho |
 | Botón final con obligación de pago | Hecho: junto al botón de Stripe pone «Al pulsar «Suscribirse» realizas un pedido con obligación de pago» |
 | Casilla para aceptar condiciones antes de pagar | Hecho |
-| Banner de cookies | **No hace falta**: la web solo usa cookies técnicas y no instala ninguna cookie que requiera consentimiento. Google Maps solo se carga si el usuario pulsa el botón. Si un día añadís Google Analytics, píxel de Meta o TikTok, hay que poner antes un banner con «Aceptar», «Rechazar» y «Configurar» |
+| Banner de cookies | **Hecho (17/12/2026)**: aviso con «Aceptar», «Rechazar» y «Configurar» (mismo peso visual) en public/js/consent.js. Solo se activa si hay ID de píxel en public/js/config.js (metaPixel). El píxel de Meta solo se carga tras aceptar; la elección se guarda 13 meses y se cambia desde «Configurar cookies» en el pie. Políticas de privacidad y cookies (ES y CA) actualizadas: píxel, _fbp, fr, corresponsabilidad con Meta Platforms Ireland y transferencia a EE. UU. |
 | Consentimiento para publicidad | No se envía publicidad. Si un día queréis enviar ofertas por correo, hay que pedir antes una casilla de consentimiento (no marcada) |
 | Aviso de que el chat es automático (Reglamento de IA) | Hecho |
 | Hojas oficiales de reclamación de la Generalitat | Informado en la web. **Tenedlas** (se descargan en consum.gencat.cat) para enviarlas si alguien las pide |
