@@ -38,17 +38,22 @@
   window.RB = { track: track, closeMenu: closeMenu, ref: ref };
 
   /* ---------- Entrada del hero y revelado al hacer scroll ---------- */
-  /* Vídeo de portada: se reproduce una vez y se queda en el último fotograma (la caja).
-     Con «reducir movimiento» o ahorro de datos no se reproduce: se muestra directamente la caja. */
+  /* Vídeo de portada: es reprodueix sol en entrar, igual a l'ordinador i al mòbil, una vegada, i es queda a la caixa.
+     Si el telèfon bloqueja la reproducció automàtica (p. ex. iPhone amb estalvi de bateria), arrenca al primer toc. */
   var hv = $('#hvid');
   if (hv) {
-    var still = reduce || (navigator.connection && navigator.connection.saveData);
-    if (still) {
-      hv.removeAttribute('autoplay'); hv.pause(); hv.poster = '/media/hero-end.jpg';
-      var toEnd = function () { if (hv.duration) hv.currentTime = hv.duration - 0.05; };
-      if (hv.readyState >= 1) toEnd(); else hv.addEventListener('loadedmetadata', toEnd, { once: true });
-    }
-    else { var p = hv.play && hv.play(); if (p && p.catch) p.catch(function () { hv.poster = '/media/hero-end.jpg'; }); }
+    hv.muted = true; hv.defaultMuted = true; hv.playsInline = true;
+    hv.setAttribute('muted', ''); hv.setAttribute('playsinline', ''); hv.setAttribute('webkit-playsinline', '');
+    var kick = function () {
+      if (!hv.paused || hv.ended) return;
+      var p = hv.play();
+      if (p && p.catch) p.catch(function () {
+        var go = function () { hv.play(); off(); };
+        var off = function () { ['touchend', 'click', 'keydown', 'scroll'].forEach(function (t) { removeEventListener(t, go, true); }); };
+        ['touchend', 'click', 'keydown', 'scroll'].forEach(function (t) { addEventListener(t, go, { capture: true, passive: true }); });
+      });
+    };
+    if (hv.readyState >= 2) kick(); else hv.addEventListener('canplay', kick, { once: true });
   }
   var hg = $('#hg');
   if (hg) requestAnimationFrame(function () { requestAnimationFrame(function () { hg.classList.add('ready'); }); });
