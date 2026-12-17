@@ -38,20 +38,19 @@
   window.RB = { track: track, closeMenu: closeMenu, ref: ref };
 
   /* ---------- Entrada del hero y revelado al hacer scroll ---------- */
-  /* Vídeo de portada: se reproduce solo al entrar, igual en ordenador y móvil, una vez, y se queda en la caja.
-     Si el móvil bloquea la reproducción automática (p. ej. iPhone con ahorro de batería), se cambia por la misma
-     animación en formato imagen (hero-m.webp), que el navegador no puede bloquear: sin tocar nada. */
-  var hv = $('#hvid');
-  if (hv) {
+  /* Vídeos que se reproducen solos (portada y /clubes): una vez, sin sonido, y se quedan en el último fotograma.
+     Si el móvil bloquea la reproducción automática (p. ej. iPhone con ahorro de batería), se cambian por la misma
+     animación en formato imagen (data-fb), que el navegador no puede bloquear: sin tocar nada. */
+  function autoVideo(hv, fb) {
     hv.muted = true; hv.defaultMuted = true; hv.playsInline = true;
     hv.setAttribute('muted', ''); hv.setAttribute('playsinline', ''); hv.setAttribute('webkit-playsinline', '');
     var swapped = false;
     var toImage = function () {
       if (swapped || !hv.parentNode || !hv.paused) return;
       swapped = true;
-      var im = new Image(); im.alt = ''; im.decoding = 'async'; im.className = 'hx-anim';
+      var im = new Image(); im.alt = hv.getAttribute('aria-label') || ''; im.decoding = 'async'; im.className = 'hx-anim';
       im.onload = function () { hv.parentNode && hv.parentNode.replaceChild(im, hv); };
-      im.src = '/media/hero-m.webp';
+      im.src = fb;
     };
     var kick = function () {
       if (!hv.paused || hv.ended) return;
@@ -60,9 +59,11 @@
       setTimeout(function () { if (hv.paused && !hv.ended) toImage(); }, 1500);
     };
     if (hv.readyState >= 2) kick(); else hv.addEventListener('canplay', kick, { once: true });
-    /* Si ni siquiera empieza a cargar (modo ahorro de datos), también se usa la imagen */
     setTimeout(function () { if (hv.readyState < 2) toImage(); }, 3000);
   }
+  var hv = $('#hvid');
+  if (hv) autoVideo(hv, '/media/hero-m.webp');
+  $$('video.auto-vid').forEach(function (v) { autoVideo(v, v.getAttribute('data-fb')); });
   var hg = $('#hg');
   if (hg) requestAnimationFrame(function () { requestAnimationFrame(function () { hg.classList.add('ready'); }); });
   var targets = $$('.rv, .steps, .phases');
