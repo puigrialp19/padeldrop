@@ -38,18 +38,24 @@ var PROMO=(QS.get("codigo")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0
 /* Oferta de cartel (CONFIG.offers): un código distinto por club y pack. Sin un club conocido en ?ref= no hay oferta. Cualquier otro código va igual para todos. */
 var OFFERS=CONFIG.offers||{},own=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)},OFFER=own(OFFERS,PROMO)?OFFERS[PROMO]:null,OFFCLUB=OFFER&&own(OFFER.refs,REF)?OFFER.refs[REF]:"";
 if(OFFER&&!OFFCLUB){OFFER=null;PROMO=""}
+var REF0=REF,offMoved=true,offGo=function(){}; /* REF0: el club del QR, aunque luego se escriba otro código de club */
 /* Con una oferta en el enlace (QR de un cartel) se abre directamente en los packs. */
 if(OFFER&&!location.hash){
   history.replaceState(null,"",location.pathname+location.search+"#planes");
   /* Sin animación y otra vez al terminar de cargar (imágenes y fuentes mueven la página), salvo que la persona ya se haya movido. */
-  var offMoved=false,offGo=function(){if(!offMoved&&location.hash==="#planes")document.getElementById("planes").scrollIntoView({behavior:"instant"})};
+  offMoved=false;offGo=function(){if(!offMoved&&location.hash==="#planes")document.getElementById("planes").scrollIntoView({behavior:"instant"})};
   ["wheel","touchstart","keydown","pointerdown"].forEach(function(t){addEventListener(t,function(){offMoved=true},{once:true,passive:true})});
   document.getElementById("pl").classList.add("in"); /* tarjetas visibles ya, sin esperar a la animación de entrada */
   setTimeout(offGo,0);if(document.readyState==="complete")offGo();else addEventListener("load",function(){offGo();setTimeout(offGo,300)});
 }
-function promoOf(id){return OFFER?(OFFER[id]?OFFER[id].code+"-"+OFFCLUB:""):PROMO}
+/* Cajas con descuento que quedan en el club, según Stripe (/api/offer). null = aún no se sabe: se muestra la oferta y Stripe decide al pagar. */
+var LEFT=null;
+function soldOut(id){return !!(OFFER&&LEFT&&LEFT[id]===0)}
+function allSold(){return ["start","player","pro"].every(soldOut)}
+function offClubName(){var c=CLUBS_CFG[OFFCLUB.toLowerCase()];return c?c.name:"este club"}
+function promoOf(id){return OFFER?(OFFER[id]&&!soldOut(id)?OFFER[id].code+"-"+OFFCLUB:""):PROMO}
 /* Descuento del primer cobro en €, redondeado al céntimo como en Stripe. Solo sobre el pack, nunca sobre el envío. */
-function discOf(p){var o=OFFER&&OFFER[p.id];return o?Math.round(Math.round(p.price*100)*o.pct/100)/100:0}
+function discOf(p){var o=OFFER&&!soldOut(p.id)&&OFFER[p.id];return o?Math.round(Math.round(p.price*100)*o.pct/100)/100:0}
 /* Entrega propuesta: desde un QR o enlace de un club con recogida, la recogida en club. */
 var deliv=CLUB&&(/^qr-(interpadel|sio|noguera)/.test(REF)||(OFFER&&/^qr-/.test(REF))||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
 function payUrl(id){var u=linksOf(dlvOf(deliv).id,freq);return u&&u[id]}
@@ -75,7 +81,7 @@ function drawPlans(){
     '<div class="kit" role="img" aria-label="'+botes(p.cans)+' de pelotas HEAD y '+p.grips+' overgrips">'+kit(p)+'</div>'+
     '<ul><li><span><b>'+botes(p.cans)+'</b> de pelotas HEAD <span class="each">'+each(freq)+'</span></span></li><li><span><b>'+p.grips+' overgrips</b> <span class="each">'+each(freq)+'</span></span></li><li>'+DLV_LI+'</li><li>Renovación automática, sin permanencia</li></ul>'+
     (discOf(p)?'<div class="price"><strong>'+eur(p.price-discOf(p))+'</strong><span class="per"><s aria-label="Antes '+eur(p.price)+'">'+eur(p.price)+'</s> −'+OFFER[p.id].pct+' %</span></div><p class="vat">Primera caja, mientras queden plazas. Después '+eur(p.price)+' / '+per(freq)+'. IVA incluido · gastos de envío según la entrega</p>':
-    '<div class="price"><strong>'+eur(p.price)+'</strong><span class="per">/ '+per(freq)+'</span></div><p class="vat">IVA incluido · gastos de envío según la entrega</p>')+
+    '<div class="price"><strong>'+eur(p.price)+'</strong><span class="per">/ '+per(freq)+'</span></div><p class="vat">'+(soldOut(p.id)?'<b class="off-x">Oferta del '+OFFER[p.id].pct+' % agotada en '+esc(offClubName())+'.</b> ':'')+'IVA incluido · gastos de envío según la entrega</p>')+
     '<button class="btn wide'+(p.featured?" dark":"")+'" type="button" data-id="'+p.id+'">Elegir '+esc((p.short||p.name).toUpperCase())+'<span class="bi"><svg><use href="#i-arrow"/></svg></span></button></article>';
   }).join("");
 }
@@ -115,6 +121,7 @@ function drawCart(){
   '<details class="cfs ccd" id="ccd"'+(codeOpen?' open':'')+'><summary>¿Te ha recomendado RALLYBOX tu club? <span>(opcional)</span></summary>'+
   '<div class="code"><label for="ccode" class="sr">Código de club</label><input id="ccode" placeholder="RALLYBOX-CLUB" autocomplete="off" autocapitalize="characters" value="'+(clubSlug?esc(CLUBS_CFG[clubSlug].code):"")+'"><button type="button" id="ccok">Aplicar</button></div>'+
   '<p class="code-m'+(clubSlug?" ok":"")+'" id="ccm" role="status">'+codeMsg()+'</p></details>'+
+  (soldOut(p.id)?'<p class="code-m ko">'+(allSold()?'Las 10 cajas con descuento de '+esc(offClubName())+' ya se han agotado.':'Las cajas de '+esc(p.short||p.name)+' con descuento de '+esc(offClubName())+' ya se han agotado.')+' El precio es el normal.</p>':'')+
   (promoOf(p.id)?'<p class="code-m ok">Código promocional <b>'+esc(promoOf(p.id))+'</b>: '+(OFFER?OFFER[p.id].pct+' % de descuento en el pack, solo en el primer cobro y mientras queden plazas. Si se han agotado, en Stripe verás el precio sin descuento antes de pagar.':'se aplicará automáticamente al pagar.')+'</p>':'')+
   '<div class="chk"><label><input type="checkbox" id="k1"><span>He leído y acepto las <a href="#/condiciones" data-close>condiciones de contratación</a>, el <a href="#/aviso-legal" data-close>aviso legal</a> y la <a href="#/privacidad" data-close>política de privacidad</a>.</span></label>'+
   '<label><input type="checkbox" id="k2"><span>Entiendo que es una suscripción con renovación automática '+each(freq)+' y que tengo derecho de desistimiento según la ley.</span></label></div>'+
@@ -146,7 +153,23 @@ function applyCode(){
   if(CLUBS_CFG[found].pickup&&dlvList().some(function(x){return x.id==="club"}))deliv="club";
   RB.track("club_code_used",{ref:REF});drawCart();
 }
-function openCart(){drawCart();if(!dlg.open)dlg.showModal()}
+/* Pregunta cuántas cajas con descuento quedan y redibuja tarjetas, aviso y cesta si algo ha cambiado. */
+function checkOffer(){
+  if(!OFFER||!window.fetch)return;
+  fetch("/api/offer?ref="+encodeURIComponent(REF0),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.left||JSON.stringify(j.left)===JSON.stringify(LEFT))return;
+    var cp=cart&&planOf(cart),was=cp?discOf(cp):0;LEFT=j.left;drawPlans();
+    /* Si cambia el precio con la cesta abierta, hay que volver a aceptar las condiciones */
+    if(cp&&discOf(cp)!==was)drawCart.k1=drawCart.k2=false;if(dlg.open)drawCart();
+    var b=document.getElementById("offx");
+    if(!allSold()){if(b)b.remove();return}
+    if(!b){b=document.createElement("div");b.id="offx";b.className="offx";b.setAttribute("role","status");var h=document.querySelector("#planes .px-head");h.parentNode.insertBefore(b,h)}
+    b.innerHTML="<strong>Las 10 cajas con descuento ya se han agotado</strong><p>Las 10 primeras cajas de "+esc(offClubName())+" ya tienen dueño. Puedes suscribirte igualmente al precio normal, sin permanencia y con recogida gratis en el club.</p>";
+    if(!offMoved)offGo();
+  }).catch(function(){});
+}
+checkOffer();
+function openCart(){checkOffer();drawCart();if(!dlg.open)dlg.showModal()}
 function selectPack(id){if(cart!==id)drawCart.k1=drawCart.k2=false;cart=id;RB.track("select_pack",{pack:id});openCart()}
 pl.addEventListener("click",function(e){var b=e.target.closest("button[data-id]");if(b)selectPack(b.dataset.id)});
 document.getElementById("ct").onclick=openCart;

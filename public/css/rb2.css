@@ -485,3 +485,9 @@ dialog.modal:not([open])::backdrop{transition-duration:.18s}
 @keyframes ck-in{from{opacity:0;transform:translateY(8px)}}
 @media (max-width:480px){.ck{left:10px;right:10px;bottom:10px;width:auto}}
 @media (prefers-reduced-motion:reduce){.ck{animation:none}}
+
+/* Oferta de cartel agotada en el club */
+.offx{background:#0a0a0a;color:#fff;border-radius:16px;padding:20px 22px;margin:0 0 32px;border:2px solid #c4fd00}
+.offx strong{display:block;font-size:20px;line-height:1.25;color:#c4fd00}
+.offx p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.plan .vat .off-x{display:block;font-size:14px;margin-bottom:4px;color:inherit}

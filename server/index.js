@@ -19,6 +19,7 @@ import { chatRouter, chatAdminRouter } from './routes/chat.js';
 import { initChat } from './services/assistant.js';
 import { clubLeadRouter, proposalRouter, eventRouter, clubLanding, leadsAdminRouter, activityAdminRouter } from './routes/clubs.js';
 import { initLeads } from './services/leads.js';
+import { offerRouter } from './routes/offers.js';
 import { profitRouter } from './routes/profit.js';
 import { initProfit } from './services/profit.js';
 import { xRouter } from './routes/x.js';
@@ -86,6 +87,9 @@ app.use('/api/chat', noStore, chatRouter);
 app.use('/api/club-leads', noStore, clubLeadRouter);
 app.use('/api/club-proposals', noStore, proposalRouter);
 app.use('/api/event', noStore, eventRouter);
+
+// 1e) Cajas con descuento que quedan en cada club (oferta de los carteles).
+app.use('/api/offer', noStore, offerRouter);
 
 // 2) API del panel (JSON, solo administradores).
 app.use('/api', adminHeaders, noStore, apiLimiter, express.json({ limit: '20kb' }), loadUser, sameOrigin);
