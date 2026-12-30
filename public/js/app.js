@@ -35,8 +35,9 @@ function clubOfRef(r){var m=/^club-([a-z0-9-]+)$/.exec(r||"");return m&&CLUBS_CF
 var clubSlug=clubOfRef(REF);
 /* Si se llega desde un QR de club con ?codigo=XXX, el código promocional se aplica solo en la página de pago de Stripe */
 var PROMO=(QS.get("codigo")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,40);
-/* Oferta con un código distinto por pack (CONFIG.offers); cualquier otro código va igual para todos. */
-var OFFERS=CONFIG.offers||{},OFFER=Object.prototype.hasOwnProperty.call(OFFERS,PROMO)?OFFERS[PROMO]:null;
+/* Oferta de cartel (CONFIG.offers): un código distinto por club y pack. Sin un club conocido en ?ref= no hay oferta. Cualquier otro código va igual para todos. */
+var OFFERS=CONFIG.offers||{},own=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)},OFFER=own(OFFERS,PROMO)?OFFERS[PROMO]:null,OFFCLUB=OFFER&&own(OFFER.refs,REF)?OFFER.refs[REF]:"";
+if(OFFER&&!OFFCLUB){OFFER=null;PROMO=""}
 /* Con una oferta en el enlace (QR de un cartel) se abre directamente en los packs. */
 if(OFFER&&!location.hash){
   history.replaceState(null,"",location.pathname+location.search+"#planes");
@@ -46,7 +47,7 @@ if(OFFER&&!location.hash){
   document.getElementById("pl").classList.add("in"); /* tarjetas visibles ya, sin esperar a la animación de entrada */
   setTimeout(offGo,0);if(document.readyState==="complete")offGo();else addEventListener("load",function(){offGo();setTimeout(offGo,300)});
 }
-function promoOf(id){return OFFER?(OFFER[id]||{}).code||"":PROMO}
+function promoOf(id){return OFFER?(OFFER[id]?OFFER[id].code+"-"+OFFCLUB:""):PROMO}
 /* Descuento del primer cobro en €, redondeado al céntimo como en Stripe. Solo sobre el pack, nunca sobre el envío. */
 function discOf(p){var o=OFFER&&OFFER[p.id];return o?Math.round(Math.round(p.price*100)*o.pct/100)/100:0}
 /* Entrega propuesta: desde un QR o enlace de un club con recogida, la recogida en club. */

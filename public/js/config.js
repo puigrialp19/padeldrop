@@ -7,10 +7,11 @@ var CONFIG={
   /* Clubs donde se puede recoger gratis (tienen que coincidir con server/services/clubs.js). */
   pickupClubs:["Interpàdel Guissona","Interpàdel Tàrrega","Interpàdel Golmés","Sió Pàdel Indoor","La Noguera Pàdel Indoor"],
   interpadel:{enabled:true,subDiscount:"10 % en el pack del primer cobro",productDiscount:"",codes:["INTERPADEL-GUISSONA-TARREGA-GOLMES-3"],conditions:"Descuento del 10 % sobre el precio del pack en el primer cobro, para nuevos suscriptores socios de Interpàdel. No se aplica a los gastos de envío ni se acumula con otros descuentos. Introduce el código al pagar."},
-  /* Ofertas de un solo QR (?codigo=CLAVE; el cartel de La Noguera lleva FUNDADOR) con un código de Stripe distinto en cada pack: Stripe solo admite un porcentaje por código.
-     Descuento solo en el pack y solo en el primer cobro. Usos máximos en Stripe: START 4, PLAYER 3, PRO 3. */
-  offers:{"FUNDADOR":{start:{code:"FUNDADOR50",pct:50},player:{code:"FUNDADOR40",pct:40},pro:{code:"FUNDADOR30",pct:30}},
-    "FUNDADOR50":{start:{code:"FUNDADOR50",pct:50},player:{code:"FUNDADOR40",pct:40},pro:{code:"FUNDADOR30",pct:30}}},
+  /* Oferta FUNDADOR de los carteles de club (QR: ?ref=qr-<club>&codigo=FUNDADOR). Cada club tiene sus propios códigos en Stripe,
+     uno por pack: <code>-<CLUB>, p. ej. FUNDADOR50-GUISSONA. Usos máximos por club: START 4, PLAYER 3, PRO 3 (10 en total).
+     Descuento solo en el pack y solo en el primer cobro. refs: valor de ?ref= de cada cartel → terminación del código. */
+  offers:{"FUNDADOR":{start:{code:"FUNDADOR50",pct:50},player:{code:"FUNDADOR40",pct:40},pro:{code:"FUNDADOR30",pct:30},
+    refs:{"qr-interpadel-guissona":"GUISSONA","qr-interpadel-tarrega":"TARREGA","qr-interpadel-golmes":"GOLMES","qr-sio-padel-indoor":"SIO","qr-lanoguera":"NOGUERA"}}},
   /* ID del píxel de Meta (Administrador de eventos → conjunto de datos «RALLYBOX web»). Vacío = sin píxel ni aviso de cookies.
      Solo se carga si el visitante lo acepta en el aviso (js/consent.js). */
   metaPixel:"1512060770862828",
