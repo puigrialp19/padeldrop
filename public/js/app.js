@@ -37,11 +37,20 @@ var clubSlug=clubOfRef(REF);
 var PROMO=(QS.get("codigo")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0,40);
 /* Oferta con un código distinto por pack (CONFIG.offers); cualquier otro código va igual para todos. */
 var OFFERS=CONFIG.offers||{},OFFER=Object.prototype.hasOwnProperty.call(OFFERS,PROMO)?OFFERS[PROMO]:null;
+/* Con una oferta en el enlace (QR de un cartel) se abre directamente en los packs. */
+if(OFFER&&!location.hash){
+  history.replaceState(null,"",location.pathname+location.search+"#planes");
+  /* Sin animación y otra vez al terminar de cargar (imágenes y fuentes mueven la página), salvo que la persona ya se haya movido. */
+  var offMoved=false,offGo=function(){if(!offMoved&&location.hash==="#planes")document.getElementById("planes").scrollIntoView({behavior:"instant"})};
+  ["wheel","touchstart","keydown","pointerdown"].forEach(function(t){addEventListener(t,function(){offMoved=true},{once:true,passive:true})});
+  document.getElementById("pl").classList.add("in"); /* tarjetas visibles ya, sin esperar a la animación de entrada */
+  setTimeout(offGo,0);if(document.readyState==="complete")offGo();else addEventListener("load",function(){offGo();setTimeout(offGo,300)});
+}
 function promoOf(id){return OFFER?(OFFER[id]||{}).code||"":PROMO}
 /* Descuento del primer cobro en €, redondeado al céntimo como en Stripe. Solo sobre el pack, nunca sobre el envío. */
 function discOf(p){var o=OFFER&&OFFER[p.id];return o?Math.round(Math.round(p.price*100)*o.pct/100)/100:0}
 /* Entrega propuesta: desde un QR o enlace de un club con recogida, la recogida en club. */
-var deliv=CLUB&&(/^qr-(interpadel|sio|noguera)/.test(REF)||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
+var deliv=CLUB&&(/^qr-(interpadel|sio|noguera)/.test(REF)||(OFFER&&/^qr-/.test(REF))||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
 function payUrl(id){var u=linksOf(dlvOf(deliv).id,freq);return u&&u[id]}
 function checkoutLink(id){
   var u=payUrl(id),p=[];
@@ -64,7 +73,8 @@ function drawPlans(){
     '<p class="who">'+esc(p.who||"")+'</p>'+
     '<div class="kit" role="img" aria-label="'+botes(p.cans)+' de pelotas HEAD y '+p.grips+' overgrips">'+kit(p)+'</div>'+
     '<ul><li><span><b>'+botes(p.cans)+'</b> de pelotas HEAD <span class="each">'+each(freq)+'</span></span></li><li><span><b>'+p.grips+' overgrips</b> <span class="each">'+each(freq)+'</span></span></li><li>'+DLV_LI+'</li><li>Renovación automática, sin permanencia</li></ul>'+
-    '<div class="price"><strong>'+eur(p.price)+'</strong><span class="per">/ '+per(freq)+'</span></div><p class="vat">IVA incluido · gastos de envío según la entrega</p>'+
+    (discOf(p)?'<div class="price"><strong>'+eur(p.price-discOf(p))+'</strong><span class="per"><s aria-label="Antes '+eur(p.price)+'">'+eur(p.price)+'</s> −'+OFFER[p.id].pct+' %</span></div><p class="vat">Primera caja, mientras queden plazas. Después '+eur(p.price)+' / '+per(freq)+'. IVA incluido · gastos de envío según la entrega</p>':
+    '<div class="price"><strong>'+eur(p.price)+'</strong><span class="per">/ '+per(freq)+'</span></div><p class="vat">IVA incluido · gastos de envío según la entrega</p>')+
     '<button class="btn wide'+(p.featured?" dark":"")+'" type="button" data-id="'+p.id+'">Elegir '+esc((p.short||p.name).toUpperCase())+'<span class="bi"><svg><use href="#i-arrow"/></svg></span></button></article>';
   }).join("");
 }
