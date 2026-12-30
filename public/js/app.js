@@ -38,6 +38,8 @@ var PROMO=(QS.get("codigo")||"").toUpperCase().replace(/[^A-Z0-9-]/g,"").slice(0
 /* Oferta con un código distinto por pack (CONFIG.offers); cualquier otro código va igual para todos. */
 var OFFERS=CONFIG.offers||{},OFFER=Object.prototype.hasOwnProperty.call(OFFERS,PROMO)?OFFERS[PROMO]:null;
 function promoOf(id){return OFFER?(OFFER[id]||{}).code||"":PROMO}
+/* Descuento del primer cobro en €, redondeado al céntimo como en Stripe. Solo sobre el pack, nunca sobre el envío. */
+function discOf(p){var o=OFFER&&OFFER[p.id];return o?Math.round(Math.round(p.price*100)*o.pct/100)/100:0}
 /* Entrega propuesta: desde un QR o enlace de un club con recogida, la recogida en club. */
 var deliv=CLUB&&(/^qr-(interpadel|sio|noguera)/.test(REF)||(clubSlug&&CLUBS_CFG[clubSlug].pickup))?"club":"home";
 function payUrl(id){var u=linksOf(dlvOf(deliv).id,freq);return u&&u[id]}
@@ -87,13 +89,14 @@ function codeMsg(){
 function drawCart(){
   cn.hidden=!cart;
   if(!cart){cb.innerHTML='<div class="empty-c"><p>Tu cesta está vacía. Elige un pack para empezar.</p><a class="btn" style="margin-top:18px" href="#planes" data-close>Ver packs<span class="bi"><svg><use href="#i-arrow"/></svg></span></a></div>';return}
-  var p=planOf(cart),d=dlvOf(deliv),ship=d.ship,DLV=dlvList();
+  var p=planOf(cart),d=dlvOf(deliv),ship=d.ship,DLV=dlvList(),disc=discOf(p),today=p.price+ship-disc;
   cb.innerHTML=
   '<div class="sum"><div class="sp"><span><b>'+esc(p.name)+'</b><small>'+botes(p.cans)+' de pelotas HEAD + '+p.grips+' overgrips</small></span></div>'+
   '<dl><div><dt>Pack</dt><dd>'+eur(p.price)+'</dd></div><div><dt>Frecuencia</dt><dd>'+cap(each(freq))+'</dd></div>'+
   '<div><dt>'+esc(d.what)+'</dt><dd>'+(ship?eur(ship):'Gratis')+'</dd></div>'+
-  '<div class="tot"><dt>Total hoy<br><small>IVA incluido</small></dt><dd>'+eur(p.price+ship)+'</dd></div></dl>'+
-  '<p class="ren">Se renueva '+each(freq)+' por '+eur(p.price+ship)+' hasta que la canceles. Sin permanencia.</p></div>'+
+  (disc?'<div><dt>Descuento '+OFFER[p.id].pct+' % (primer cobro)</dt><dd>−'+eur(disc)+'</dd></div>':'')+
+  '<div class="tot"><dt>Total hoy<br><small>IVA incluido</small></dt><dd>'+eur(today)+'</dd></div></dl>'+
+  '<p class="ren">'+(disc?'Después se':'Se')+' renueva '+each(freq)+' por '+eur(p.price+ship)+' hasta que la canceles. Sin permanencia.</p></div>'+
   (FREQS.length>1?'<fieldset class="cfs"><legend>¿Cada cuánto quieres tu caja?</legend>'+seg("fqc")+'</fieldset>':'')+
   (DLV.length>1?'<fieldset class="cfs dl"><legend>¿Cómo quieres recibirlo?</legend>'+DLV.map(function(o){
     return '<label><input type="radio" name="dlv" value="'+o.id+'"'+(o.id===d.id?' checked':'')+'><span><strong><span>'+esc(o.title)+'</span><span>'+(o.ship?'+'+eur(o.ship):'Gratis')+'</span></strong>'+esc(o.desc)+'</span></label>'}).join('')+'</fieldset>':'')+
@@ -101,10 +104,10 @@ function drawCart(){
   '<details class="cfs ccd" id="ccd"'+(codeOpen?' open':'')+'><summary>¿Te ha recomendado RALLYBOX tu club? <span>(opcional)</span></summary>'+
   '<div class="code"><label for="ccode" class="sr">Código de club</label><input id="ccode" placeholder="RALLYBOX-CLUB" autocomplete="off" autocapitalize="characters" value="'+(clubSlug?esc(CLUBS_CFG[clubSlug].code):"")+'"><button type="button" id="ccok">Aplicar</button></div>'+
   '<p class="code-m'+(clubSlug?" ok":"")+'" id="ccm" role="status">'+codeMsg()+'</p></details>'+
-  (promoOf(p.id)?'<p class="code-m ok">Código promocional <b>'+esc(promoOf(p.id))+'</b>: '+(OFFER?OFFER[p.id].pct+' % de descuento en el pack, solo en el primer cobro y mientras queden plazas. Se aplica al pagar.':'se aplicará automáticamente al pagar.')+'</p>':'')+
+  (promoOf(p.id)?'<p class="code-m ok">Código promocional <b>'+esc(promoOf(p.id))+'</b>: '+(OFFER?OFFER[p.id].pct+' % de descuento en el pack, solo en el primer cobro y mientras queden plazas. Si se han agotado, en Stripe verás el precio sin descuento antes de pagar.':'se aplicará automáticamente al pagar.')+'</p>':'')+
   '<div class="chk"><label><input type="checkbox" id="k1"><span>He leído y acepto las <a href="#/condiciones" data-close>condiciones de contratación</a>, el <a href="#/aviso-legal" data-close>aviso legal</a> y la <a href="#/privacidad" data-close>política de privacidad</a>.</span></label>'+
   '<label><input type="checkbox" id="k2"><span>Entiendo que es una suscripción con renovación automática '+each(freq)+' y que tengo derecho de desistimiento según la ley.</span></label></div>'+
-  '<a class="btn wide" id="go" role="button" target="_blank" rel="noopener" aria-disabled="true">Contratar y pagar · '+eur(p.price+ship)+'<span class="bi"><svg><use href="#i-arrow"/></svg></span></a><p id="cm" role="status"></p>'+
+  '<a class="btn wide" id="go" role="button" target="_blank" rel="noopener" aria-disabled="true">Contratar y pagar · '+eur(today)+'<span class="bi"><svg><use href="#i-arrow"/></svg></span></a><p id="cm" role="status"></p>'+
   '<p class="secure"><svg aria-hidden="true"><use href="#i-lock"/></svg>Pago seguro en Stripe. Los gastos de envío se muestran desglosados antes de pagar.</p>'+
   '<button class="lnk" id="rm" type="button">Quitar de la cesta</button>';
   var k1=document.getElementById("k1"),k2=document.getElementById("k2"),go=document.getElementById("go");
